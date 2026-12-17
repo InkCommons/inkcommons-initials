@@ -1,0 +1,43 @@
+# Sources et licences
+
+Consultation du 17 décembre 2026. Les dates indiquées sont celles des révisions consultées, sauf mention contraire. Les liens visent les révisions pour permettre une vérification ultérieure. Aucun code, fichier de police, texte d’exemple ou autre actif amont n’entre dans les livrables.
+
+## Dépôts consultés
+
+| Titre et révision | Auteur ou titulaire indiqué | Date | Licence et preuve |
+|---|---|---|---|
+| [InkCommons Core](https://github.com/InkCommons/inkcommons-core/tree/19fd1ab9f90b39ccf6effb215a955131eefc875d) | Sébastien Celles | 17 décembre 2026 | [MIT](https://github.com/InkCommons/inkcommons-core/blob/19fd1ab9f90b39ccf6effb215a955131eefc875d/LICENSE). Notices complémentaires dans `THIRD-PARTY-LICENSES`. |
+| [InkCommons Cursive](https://github.com/InkCommons/inkcommons-cursive/tree/9bc97a189994a275aac14e375d14781eeaebfa84) | Sébastien Celles | 17 décembre 2026 | [MIT](https://github.com/InkCommons/inkcommons-cursive/blob/9bc97a189994a275aac14e375d14781eeaebfa84/LICENSE). Moteur des gestes et export InkML. |
+| [InkCommons Cursive, branche du générateur](https://github.com/InkCommons/inkcommons-cursive/tree/2c8b121f728985501309def9ebbb5e14bcd9bdb0) | Sébastien Celles | 16 décembre 2026 | [MIT](https://github.com/InkCommons/inkcommons-cursive/blob/2c8b121f728985501309def9ebbb5e14bcd9bdb0/LICENSE) pour le code. [SIL OFL 1.1 pour les polices produites](https://github.com/InkCommons/inkcommons-cursive/blob/2c8b121f728985501309def9ebbb5e14bcd9bdb0/docs/fonts.md#license). |
+| [InkCommons Recognition](https://github.com/InkCommons/inkcommons-recognition/tree/055cb176fbb5aa31a1c7b0530d626eca9de1005e) | Sébastien Celles | 17 décembre 2026 | [MIT](https://github.com/InkCommons/inkcommons-recognition/blob/055cb176fbb5aa31a1c7b0530d626eca9de1005e/LICENSE) pour le code. [Profil InkML](https://github.com/InkCommons/inkcommons-recognition/blob/055cb176fbb5aa31a1c7b0530d626eca9de1005e/docs/spec/inkml-profile.md). Modèles et corpus exclus. |
+| [Site InkCommons, générateur](https://github.com/InkCommons/inkcommons.github.io/tree/10eaddb9ae98f687967786887039f3b2de1c46d0/cursive/fonts) | InkCommons, moteur de Sébastien Celles | 17 décembre 2026 | [MIT du moteur](https://github.com/InkCommons/inkcommons.github.io/blob/10eaddb9ae98f687967786887039f3b2de1c46d0/cursive/LICENSE) et [notices du binaire](https://github.com/InkCommons/inkcommons.github.io/blob/10eaddb9ae98f687967786887039f3b2de1c46d0/cursive/fonts/notices.txt). Intégration observée uniquement. |
+| [Initialis](https://github.com/azlen/initialis/tree/6cf93f7d3d2922efdbeb86cafa27f39758be9398) | Azlen Elza | 30 octobre 2026 | [MIT](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/LICENSE) pour le code propre. Voir exclusions ci-dessous. |
+| [Celtic Knot Generator for SVG](https://github.com/bezborodow/celtic-knot/tree/3a7c0dd5389d23ad4e10144f2a17b15235ecd570) | Damien Bezborodov | 26 février 2024 | [BSD-3-Clause](https://github.com/bezborodow/celtic-knot/blob/3a7c0dd5389d23ad4e10144f2a17b15235ecd570/LICENSE). |
+| [Celtic Knot pour Blender](https://github.com/BorisTheBrave/celtic-knot/tree/f9c653351d32d5dec61b48ae8100bd0c345607b4) | Adam Newgas, copyright 2013 | 9 mars 2024 | [MIT en tête du fichier](https://github.com/BorisTheBrave/celtic-knot/blob/f9c653351d32d5dec61b48ae8100bd0c345607b4/celtic-knot.py#L4-L24), confirmée dans le README. |
+
+Les références locales consultées sont `origin/main` pour Core, Cursive et le site, et `HEAD` pour Recognition et `inkcommons-cursive-fonts`. Ce dernier répertoire pointe vers le même dépôt distant que Cursive. Le [script de construction du site](https://github.com/InkCommons/inkcommons.github.io/blob/10eaddb9ae98f687967786887039f3b2de1c46d0/cursive/build/rebuild-fonts.sh) épingle [Cursive du 16 décembre 2026, MIT](https://github.com/InkCommons/inkcommons-cursive/blob/26565d8f125bac05e7a791ab9784c088a0c5d2e9/LICENSE).
+
+**Limite pour le site.** Il n’y a pas de licence générale à sa racine. Son README rattache le fichier `cursive/LICENSE` au moteur. On ne déduit donc aucun droit de reprise sur les scripts, pages ou styles du site. Toute reprise de cette interface est suspendue jusqu’à clarification. Le moteur Rust dispose de sa propre licence explicite.
+
+## Initialis et ses ressources
+
+Les indications suivantes proviennent des [notices tierces](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/THIRD-PARTY.md), du [catalogue des polices](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/render/fonts/FONTS.md) et du [manifeste des initiales](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/render/fonts/initials/manifest.json). Ce relevé sert à séparer les ressources. Aucun de ces éléments n’est sélectionné pour le module.
+
+| Ressource | Attribution et indication de licence | Conséquence |
+|---|---|---|
+| opentype.js, gifenc, mp4-muxer | Frederik De Bleser (2020), Matt DesLauriers (2017), Vanilagy (2023), chacun sous MIT selon la notice | Trois bibliothèques distinctes, chacune avec sa notice propre. |
+| 45 familles de base, dont les capitales en JSON | Auteurs des familles du catalogue Google Fonts, SIL OFL 1.1 selon le catalogue | Un contour extrait conserve une provenance à vérifier face par face. |
+| ET Book | Dmitry Krasny, Bonnie Scranton et Edward Tufte, MIT selon la notice | Police de texte écartée. |
+| [Hentzau Initials](https://www.dafont.com/hentzau-initials.font) et [Victorian Initials One](https://www.dafont.com/victorian-initials-.font) | Paul Lloyd (2002) et Dieter Steffmann (2001), mention « 100% Free » | Mention insuffisante pour établir les droits d’adaptation et de redistribution. Reprise bloquée. |
+| [Elzevier Caps](https://www.1001fonts.com/elzevier-caps-font.html) et [Starburst](https://www.1001fonts.com/starburst-font.html) | Dieter Steffmann et David Rakowski (2000 et 1990 selon le manifeste), licence 1001Fonts FFC | Compatibilité avec une redistribution libre non établie. Reprise bloquée. |
+| Césure anglaise, extraits de livres et marques | Notice spécifique de Gerard D. C. Kuiken (1990, 2004, 2005), éditions signalées du domaine public via Gutenberg, marques Claude et GitHub | Hors périmètre. Aucun droit déduit de la MIT du code. |
+
+## Précautions pour les reprises futures
+
+- [MIT](https://opensource.org/license/mit) demande de conserver les mentions de copyright et de permission dans les copies ou parties substantielles. Pour un port d’Initialis, joindre sa notice complète avec le crédit d’Azlen Elza.
+- [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) prévoit la conservation du copyright, des conditions et de la clause de non-garantie dans les sources, et leur reproduction dans la documentation ou les éléments accompagnant les binaires. Ne pas suggérer l’approbation des auteurs sans autorisation.
+- La [SIL OFL 1.1](https://openfontlicense.org/open-font-license-official-text/) concerne les polices identifiées. Une décision sur la licence du module ne change pas celle de ces fichiers.
+
+## Modèles historiques
+
+Aucun modèle historique acquis, tracé ou approuvé en phase 0. Pour chaque future source, consigner le titre, l’auteur, la date de l’édition, la planche ou page, l’URL pérenne, la licence ou le fondement du domaine public, la preuve concernant la reproduction consultée et les transformations. Suspendre le relevé en cas de doute.
