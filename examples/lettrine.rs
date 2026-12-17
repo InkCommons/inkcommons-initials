@@ -10,8 +10,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args().skip(1);
     let name = args.next().unwrap_or_else(|| "B".into());
     let color = args.next().unwrap_or_else(|| "azur".into());
+    let seed = args.next().map(|s| s.parse::<u32>()).transpose()?;
     if args.next().is_some() {
-        return Err("Fournir une capitale et une palette".into());
+        return Err("Fournir une capitale, une palette et éventuellement une graine".into());
     }
     let palette = color.parse::<Palette>()?;
     let master = include_str!("../data/alphabets/lombardes/ductus.json");
@@ -27,8 +28,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let initial = Initial::new(&key, &r.inkml, pen, Effects::default())?;
     let dir = Path::new("target/lettrines");
     fs::create_dir_all(dir)?;
-    let base = dir.join(format!("{name}-{color}"));
-    let svg = initial.svg(palette);
+    let suffix = seed.map(|s| format!("-{s}")).unwrap_or_default();
+    let base = dir.join(format!("{name}-{color}{suffix}"));
+    let svg = match seed {
+        Some(s) => initial.svg_with(palette, inkcommons_initials::ornament::Ornaments::all(s)),
+        None => initial.svg(palette),
+    };
     fs::write(base.with_extension("inkml"), initial.companion())?;
     fs::write(base.with_extension("svg"), &svg)?;
     let tree = usvg::Tree::from_str(&svg, &Default::default(), &Default::default())?;

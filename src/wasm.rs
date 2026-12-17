@@ -77,6 +77,18 @@ impl Nib {
             crate::initial::Initial::new(master, xml, self.0, self.1).map_err(|e| e.to_string())?;
         Ok(initial.svg(palette.parse()?))
     }
+
+    pub fn ornamented(
+        &self,
+        master: &str,
+        xml: &str,
+        palette: &str,
+        seed: u32,
+    ) -> Result<String, String> {
+        let initial =
+            crate::initial::Initial::new(master, xml, self.0, self.1).map_err(|e| e.to_string())?;
+        Ok(initial.svg_with(palette.parse()?, crate::ornament::Ornaments::all(seed)))
+    }
 }
 
 #[wasm_bindgen]

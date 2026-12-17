@@ -4,6 +4,7 @@
 pub mod ductus;
 pub mod initial;
 mod inkml;
+pub mod ornament;
 mod physics;
 mod smooth;
 mod sweep;

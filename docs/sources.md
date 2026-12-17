@@ -71,3 +71,15 @@ Les deux planches montrent des silhouettes. Leurs traits d’écriture, sens, le
 ## Phases 1b et 3, 18 décembre 2026
 
 Les cinq nouvelles références de plume sont issues d’un tracé synthétique défini dans [les tests de rendu](../tests/rendus.rs). Le [B azur](../examples/B-azur.svg) utilise le modèle `delamotte-12` déjà documenté. Le cadre, les feuilles, les filets et les motifs de dorure sont des dessins originaux du module sous [licence MIT](../LICENSE). Les couleurs sont des choix d’illustration. Aucune nouvelle planche historique ni police n’a été importée.
+
+## Phase 4. Port partiel d’Initialis
+
+Le 18 décembre 2026, reprise du code propre d’**Azlen Elza**, *Initialis*, révision [6cf93f7 du 30 octobre 2026](https://github.com/azlen/initialis/tree/6cf93f7d3d2922efdbeb86cafa27f39758be9398), sous [licence MIT](../LICENSES/Initialis-MIT.txt). La notice complète a été recopiée à l’identique. Elle doit accompagner toute distribution du moteur contenant le port.
+
+| Source amont | Adaptation locale |
+|---|---|
+| [util.js](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/render/src/util.js) | Port de `rng` avec opérations entières sur 32 bits. Les cinq premières valeurs de la graine 42 servent de test. |
+| [ornament.js](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/render/src/ornament.js) | Recherche du rayon, courbure progressive, déviation, embranchement, réduction des feuilles et remplissage des grandes lacunes. Budget fixé en pas. |
+| [field.js](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/render/src/field.js) | Adaptation du champ de dégagement et du marquage. Mesure sur grille à partir des contours SVG calculés par le moteur de plume. |
+
+Les extrémités du geste, les chemins en ruban, les feuilles, les fleurs, le semis et les entrelacs sont traités dans le [code Rust](../src/ornament/). La tresse à deux brins utilise une construction originale en courbes cubiques. Aucun code des deux générateurs d’entrelacs étudiés en phase 0 n’est repris. Aucun fichier de police, bibliothèque embarquée, texture ni dessin tiers supplémentaire n’est utilisé.
