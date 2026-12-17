@@ -45,3 +45,25 @@ Aucun modèle historique acquis, tracé ou approuvé en phase 0. Pour chaque fut
 ## Phase 1, 18 décembre 2026
 
 La [revue des dépendances](dependances.md) complète ce registre avec les versions et licences des bibliothèques Rust. Le [geste du O](../examples/o.inkml) et les trois [références visuelles](../tests/references) sont générés avec InkCommons Cursive de Sébastien Celles, révision [9bc97a1 du 17 décembre 2026](https://github.com/InkCommons/inkcommons-cursive/tree/9bc97a189994a275aac14e375d14781eeaebfa84), moteur MIT. Le O utilise `eduscol-2013-a`, le R `anglaise-1900` et le S `ronde`, avec la graine 7. Ce sont des gestes simulés. Aucune police ni planche historique n’a été importée.
+
+## Phase 2. Modèles de lombardes
+
+Relevé du 18 décembre 2026. Vérification des notices de l’édition et du fichier numérique avant étude des formes. Les deux fichiers portent la [marque du domaine public 1.0](https://creativecommons.org/publicdomain/mark/1.0/). Cette marque signale un statut, sans constituer une nouvelle licence. Les reproductions n’entrent pas dans le dépôt.
+
+### delamotte-12
+
+- **Freeman Delamotte**, *The book of ornamental alphabets, ancient and mediaeval*, Londres, E. & F. N. Spon, **1862**. Titre et date sur la page 5 du PDF. Planche 12, page 33 du PDF, attribuée au XIIIe siècle et à Westminster par le recueil. Le recueil est l’édition consultée.
+- **Domaine public.** La [notice du fac-similé](https://commons.wikimedia.org/wiki/File:The_book_of_ornamental_alphabets,_ancient_and_mediaeval_(IA_b24864389).pdf) indique le domaine public dans le pays d’origine et aux États-Unis. Sa rubrique de réutilisation indique explicitement PDM pour cette numérisation Medical Heritage Library, identifiant b24864389, déposée le 21 août 2020.
+- [PDF consulté, page 33](https://upload.wikimedia.org/wikipedia/commons/7/70/The_book_of_ornamental_alphabets%2C_ancient_and_mediaeval_%28IA_b24864389%29.pdf#page=33). SHA-256 `9bd4a61e82df8bcd8f6916190ae06321cfeaf2c9b033f28a082b70a84c163deb`.
+- Référence principale pour les 25 capitales hors J. Le A reprend la jambe gauche courbe et le S sa longue terminaison. Le T utilise la variante à hampe droite au bas de la planche. Les doubles contours et les fleurons gravés sont simplifiés pour un tracé à la plume. Les spirales terminales sont des gestes à part entière.
+
+### goudy-1921
+
+- **Frederic Goudy**, *The alphabet: fifteen interpretative designs drawn and arranged with explanatory text and illustrations*, **1921**, planche *Lombardic Gothic versal*.
+- **Domaine public.** La [notice de la reproduction SVG](https://commons.wikimedia.org/wiki/File:Goudy_-_Lombardic_Gothic_versal.svg) indique le domaine public dans le pays d’origine et aux États-Unis, avec PDM pour le fichier déposé le 4 janvier 2019 par Groucho2018.
+- [Fichier consulté](https://upload.wikimedia.org/wikipedia/commons/4/48/Goudy_-_Lombardic_Gothic_versal.svg). SHA-256 `aa9c7fb3ebf7db0d0964b4f1c6220594f5593d33e6635b1192e93e671a894078`.
+- Pour le J absent comme lettre distincte de la planche 12, étude de la quatrième forme de la deuxième ligne. La grande descendante a été raccourcie et sa boucle ramenée dans la case afin que le J fonctionne seul.
+
+### Nature de la restitution
+
+Les deux planches montrent des silhouettes. Leurs traits d’écriture, sens, levés, reprises, pressions et temps sont reconstruits ici à des fins pédagogiques. Aucune trajectoire historique observée ou capture brute n’est revendiquée. Le repère `source` de chaque variante renvoie aux rubriques ci-dessus.

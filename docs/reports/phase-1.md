@@ -32,9 +32,9 @@ Pour le O de Cursive, main `eduscol-2013-a`, graine 7, le bec mesure 0,155 × 0,
 
 Les contours sont polygonaux. La grille impose une plage de coordonnées contrôlée. Les tests de non-intersection portent sur les cas exercés. Le lecteur accepte les traces numériques explicites du profil étudié avec références locales. Il ne décode ni différences, ni canaux intermittents, ni traces fragmentées. Une pression absente vaut 0,5 dans la projection. Le temps et l’inclinaison éventuels restent dans la source. Les modèles sont géométriques, sans simulation de capillarité. La [revue des dépendances](../dependances.md) couvre les versions et licences retenues.
 
-## Phase 2. Deux formats de ductus à soumettre
+## Phase 2. Comparaison des formats de ductus
 
-Le choix concerne le modèle maître de chaque lettre. Dans les deux cas, la trajectoire jouée doit pouvoir être exportée en InkML avec son ordre et ses levés. Aucun format n’est adopté et aucun alphabet historique n’est commencé.
+Le choix concerne le modèle maître de chaque lettre. Dans les deux cas, la trajectoire jouée doit pouvoir être exportée en InkML avec son ordre et ses levés. À la clôture technique de la phase 1, ce choix restait ouvert.
 
 | Critère | Option 1. Un InkML de référence par variante | Option 2. Un modèle de courbes ordonnées par variante |
 |---|---|---|
@@ -43,4 +43,4 @@ Le choix concerne le modèle maître de chaque lettre. Dans les deux cas, la tra
 | Coût et risque | Les retouches locales et les variantes multiplient les échantillons. Il faut distinguer les données observées des temps ou pressions simulés et documenter les ancrages. | Il faut spécifier et versionner un format ouvert, un échantillonneur et les correspondances avec les marques. Les types internes de Cursive ne constituent pas une API stable. Une capture brute reste à archiver. |
 | Critère pour départager | Priorité à la conservation et à la relecture immédiate d’un exemplaire précis. | Priorité à l’édition d’un modèle calligraphique et à la génération de variantes. |
 
-**Décision en attente.** Le mainteneur doit choisir le format maître et autoriser la phase 2. Aucun autre blocage identifié pour la phase 1.
+**Décision du mainteneur du 18 décembre 2026.** [Option 2 retenue](../decision-ductus.md). Le modèle maître utilise des courbes ordonnées par variante. Chaque échantillonnage donne un InkML. Les captures brutes restent séparées. La phase 2 est autorisée.
