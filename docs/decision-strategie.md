@@ -1,4 +1,4 @@
-# Décision à soumettre au mainteneur
+# Stratégie retenue par le mainteneur
 
 **Décision du mainteneur du 18 décembre 2026.** L’option A est retenue. InkCommons Initials produira le SVG éditable dans un module Rust autonome. Le port du décor reste limité à la géométrie utile.
 

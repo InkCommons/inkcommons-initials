@@ -1,9 +1,47 @@
 # InkCommons Initials
 
-Étude d’un module de lettrines SVG éditables qui conserve le geste d’écriture, y compris les levés de plume et les reprises. Le cœur envisagé est en Rust, compatible WebAssembly.
+Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli. La phase 1 couvre trois outils et conserve le geste source. [Licence MIT](LICENSE).
 
-Le mainteneur a retenu [le module autonome](docs/decision-strategie.md) et adopté la [licence MIT](LICENSE) le 18 décembre 2026.
+| Plume large à 30° | Plume pointue | Pinceau |
+|---|---|---|
+| [![O](tests/references/o-large-30.png)](examples/o.svg) | ![R](tests/references/r-pointue.png) | ![S](tests/references/s-pinceau.png) |
 
-- [État des lieux et architecture](docs/etat-des-lieux.md)
-- [Sources et licences](docs/sources.md)
-- [Rapport de phase 0](docs/reports/phase-0.md)
+## Rejouer le O
+
+Avec Rustup, Cargo et Git, depuis la racine du dépôt, ces commandes exécutent les contrôles puis produisent `target/o/o.inkml` et `target/o/o.svg`.
+
+```sh
+./scripts/check.sh
+cargo run --locked --example o
+```
+
+Le [programme Rust](examples/o.rs) part de la main `eduscol-2013-a` de Cursive, graine 7. Le [geste InkML](examples/o.inkml) accompagne le [SVG de référence](examples/o.svg). Le rendu utilise le fichier InkML exporté pour être rejouable avec sa précision décimale.
+
+## Entrées et sorties
+
+- `Gesture::Cursive(&points)` accepte les `PenPoint` de `inkcommons_initials::cursive::layout_french_hand`. Un point avec `pen_down == 0` ouvre un trait.
+- `Gesture::Inkml(xml)` lit les traces explicites de Cursive et Core. Les canaux X et Y sont requis. Une pression F absente vaut 0,5 pour le calcul. Les données originales, y compris les temps et les annotations, restent dans `Drawing::source`.
+- `gesture.draw(pen)?` renvoie un dessin qui emprunte sa source. `drawing.svg_path()` fournit un chemin composé fermé et `drawing.svg(256)` un document carré de 256 pixels de côté. Enregistrer la source à côté du SVG pour conserver les gestes après fermeture.
+
+Les largeurs sont exprimées dans les unités du geste. L’axe y descend. L’angle positif du bec monte depuis l’horizontale vers la droite. `Pen::Broad` prend une largeur, une épaisseur et un angle en degrés. `Pen::Pointed` interpole les diamètres minimal et maximal selon la pression. `Pen::Brush` multiplie la largeur par la pression et effile chaque extrémité sur une fraction de la longueur du trait, comprise dans ]0, 0,5].
+
+## Contrôles et WebAssembly
+
+[Rust 1.98.1](rust-toolchain.toml) et [Cargo.lock](Cargo.lock) fixent l’environnement. Le premier lancement peut télécharger les outils et dépendances, dont la révision Git de Cursive. Une fois le cache rempli, `CARGO_NET_OFFLINE=true ./scripts/check.sh` suffit. Le script contrôle le format, Clippy, les tests, le graphe audité et la compilation optimisée pour `wasm32-unknown-unknown`.
+
+Pour obtenir les liaisons JavaScript, utiliser le programme `wasm-bindgen` 0.2.130 après la compilation.
+
+```sh
+wasm-bindgen --target web --out-dir target/web target/wasm32-unknown-unknown/release/inkcommons_initials.wasm
+```
+
+Après initialisation, `cursive_inkml("O", "eduscol-2013-a", 7n)` produit la source. `Nib.broad(0.155, 0.015, 30)` crée la plume. Appeler `inkml(xml, 256)` sur cette instance pour obtenir le SVG, puis `free()`. Les deux autres constructeurs sont `Nib.pointed(min, max)` et `Nib.brush(width, taper)`.
+
+Les tests comparent les pixels produits par resvg aux PNG versionnés. La commande explicite `cargo test --locked --test rendus -- --ignored` remplace ces références. Examiner les différences avant de valider un changement.
+
+## Documentation
+
+- [Rapport de phase 1 et choix du futur format de ductus](docs/reports/phase-1.md)
+- [Stratégie retenue](docs/decision-strategie.md) et [décision de licence](docs/licence-proposee.md)
+- [Sources](docs/sources.md) et [revue des dépendances](docs/dependances.md)
+- [État des lieux](docs/etat-des-lieux.md) et [rapport de phase 0](docs/reports/phase-0.md)

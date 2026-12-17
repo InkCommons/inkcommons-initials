@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Contrôles locaux. Les tests de rendu s’exécutent uniquement sur l’hôte.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+export LC_ALL=C
+target=wasm32-unknown-unknown
+
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo clippy --locked --lib --target "$target" -- -D warnings
+cargo test --locked
+
+# Une nouvelle dépendance ou version demande une revue avant ajout à la liste.
+# On inclut les scripts de construction et les macros, en excluant les tests.
+tree=$(cargo tree --locked --target "$target" --edges normal,build --prefix none)
+printf '%s\n' "$tree" | awk '$2 ~ /^v[0-9]/ {print $1, $2}' | sort -u |
+    diff -u scripts/wasm-deps.txt -
+cargo build --locked --lib --target "$target" --release

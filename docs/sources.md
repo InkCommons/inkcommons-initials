@@ -1,6 +1,6 @@
 # Sources et licences
 
-Consultation du 17 décembre 2026. Les dates indiquées sont celles des révisions consultées, sauf mention contraire. Les liens visent les révisions pour permettre une vérification ultérieure. Aucun code, fichier de police, texte d’exemple ou autre actif amont n’entre dans les livrables.
+Phase 0, consultation du 17 décembre 2026. Les dates indiquées sont celles des révisions consultées, sauf mention contraire. Les liens visent les révisions pour permettre une vérification ultérieure. Aucun code, fichier de police, texte d’exemple ou autre actif amont n’entre dans les livrables.
 
 ## Dépôts consultés
 
@@ -41,3 +41,7 @@ Les indications suivantes proviennent des [notices tierces](https://github.com/a
 ## Modèles historiques
 
 Aucun modèle historique acquis, tracé ou approuvé en phase 0. Pour chaque future source, consigner le titre, l’auteur, la date de l’édition, la planche ou page, l’URL pérenne, la licence ou le fondement du domaine public, la preuve concernant la reproduction consultée et les transformations. Suspendre le relevé en cas de doute.
+
+## Phase 1, 18 décembre 2026
+
+La [revue des dépendances](dependances.md) complète ce registre avec les versions et licences des bibliothèques Rust. Le [geste du O](../examples/o.inkml) et les trois [références visuelles](../tests/references) sont générés avec InkCommons Cursive de Sébastien Celles, révision [9bc97a1 du 17 décembre 2026](https://github.com/InkCommons/inkcommons-cursive/tree/9bc97a189994a275aac14e375d14781eeaebfa84), moteur MIT. Le O utilise `eduscol-2013-a`, le R `anglaise-1900` et le S `ronde`, avec la graine 7. Ce sont des gestes simulés. Aucune police ni planche historique n’a été importée.
