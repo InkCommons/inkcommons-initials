@@ -10,6 +10,8 @@ description = "Contours de plume à partir de gestes InkCommons et InkML"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 inkcommons-cursive = { git = "https://github.com/InkCommons/inkcommons-cursive", rev = "9bc97a189994a275aac14e375d14781eeaebfa84", default-features = false }
 i_overlay = "9.3.0"
 kurbo = "0.13.2"

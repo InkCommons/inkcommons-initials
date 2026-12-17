@@ -43,3 +43,13 @@ pub fn cursive_inkml(text: &str, name: &str, seed: u64) -> Result<String, String
     cursive::export_inkml(text, &points, name, seed, "fr")
         .map_err(|e| format!("Export impossible ({e:?})"))
 }
+
+/// Transforme une variante du maître en encre, rejouable par chacune des plumes.
+#[wasm_bindgen]
+pub fn ductus_inkml(json: &str, letter: char, variant: &str) -> Result<String, String> {
+    crate::ductus::sample(json)?
+        .into_iter()
+        .find(|r| r.letter == letter && r.variant == variant)
+        .map(|r| r.inkml)
+        .ok_or_else(|| "Variante inconnue".into())
+}

@@ -37,3 +37,10 @@ Les 62 entrées externes de `cargo metadata --locked --format-version 1` sont re
 ## Vérification de la cible
 
 `cargo tree --locked --target wasm32-unknown-unknown --edges normal,build` inclut les macros et dépendances de construction. Cette revue n’a identifié aucune dépendance C ou C++. En particulier, `libm` est une implémentation Rust et `wasm-bindgen-shared` utilise le champ Cargo `links` pour identifier son protocole. Son script de construction Rust ne lie aucune bibliothèque native. Le script de contrôle compare les noms et versions à l’inventaire audité. Cette comparaison signale une évolution du graphe, sans remplacer la lecture des nouveaux manifestes et scripts de construction.
+
+## Phase 2, 18 décembre 2026
+
+Le tableau précédent décrit le verrou de phase 1. Le verrou de phase 2 ajoute trois entrées et contient donc 65 paquets externes. Le lecteur du maître utilise [serde 1.0.230](https://docs.rs/serde/1.0.230/serde/) avec dérivation et [serde_json 1.0.157](https://docs.rs/serde_json/1.0.157/serde_json/) pour le décodage. Les [attributs de conteneur](https://serde.rs/container-attrs.html) permettent de refuser les champs inconnus. La [spécification JSON Schema 2020-12](https://json-schema.org/draft/2020-12/json-schema-core) fournit le vocabulaire du schéma.
+
+- Serde, serde_core et serde_derive 1.0.230 figuraient déjà dans le verrou. Ils sont désormais dans le graphe WebAssembly. Tous trois déclarent MIT OR Apache-2.0.
+- [serde_json 1.0.157](https://docs.rs/crate/serde_json/1.0.157/source/Cargo.toml) et [itoa 1.0.19](https://docs.rs/crate/itoa/1.0.19/source/Cargo.toml) déclarent MIT OR Apache-2.0. [zmij 1.0.23](https://docs.rs/crate/zmij/1.0.23/source/Cargo.toml) déclare MIT. Ces trois paquets sont écrits en Rust. Le contrôle de la cible inclut les six entrées supplémentaires.

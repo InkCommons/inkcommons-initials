@@ -1,6 +1,7 @@
 //! Du geste manuscrit au contour de plume, en coordonnées SVG (y vers le bas).
 //! Le dessin emprunte sa source intacte. Seule sa projection géométrique est fusionnée.
 
+pub mod ductus;
 mod inkml;
 mod sweep;
 #[cfg(target_arch = "wasm32")]

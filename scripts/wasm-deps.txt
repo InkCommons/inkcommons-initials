@@ -8,6 +8,7 @@ i_shape v5.0.0
 i_tree v0.20.0
 inkcommons-cursive v0.1.0
 inkcommons-initials v0.1.0
+itoa v1.0.19
 kurbo v0.13.2
 libm v0.2.16
 memchr v2.8.4
@@ -17,6 +18,10 @@ proc-macro2 v1.0.107
 quote v1.0.47
 roxmltree v0.21.3
 rustversion v1.0.23
+serde v1.0.230
+serde_core v1.0.230
+serde_derive v1.0.230
+serde_json v1.0.157
 smallvec v1.16.6
 syn v3.0.10
 unicode-ident v1.0.27
@@ -24,3 +29,4 @@ wasm-bindgen v0.2.130
 wasm-bindgen-macro v0.2.130
 wasm-bindgen-macro-support v0.2.130
 wasm-bindgen-shared v0.2.130
+zmij v1.0.23
