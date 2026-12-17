@@ -2,6 +2,25 @@
 
 Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli et conserve le geste source. [Licence MIT](LICENSE).
 
+## Régulariser un ornement à main levée
+
+| Volute simulée, avant correction | Après correction | Dans le O lombard |
+|---|---|---|
+| [![Brut](examples/volute-brute.png)](examples/volute.inkml) | ![Régularisé](examples/volute.png) | [![Lettrine](examples/O-volute.png)](examples/O-volute.svg) |
+
+Pour dessiner ou ouvrir un InkML, lancer `./scripts/atelier.sh` puis ouvrir `target/atelier/index.html` dans le navigateur. La génération nécessite Cargo, wasm-bindgen 0.2.130 et GNU base64. Le [code de l’atelier](demo/atelier/) utilise le moteur Rust compilé en WebAssembly. Le fichier HTML généré fonctionne seul, hors ligne.
+
+Choisir **Dessiner** et tracer à gauche. À chaque levé, le dessin corrigé apparaît à droite. Le rayon règle la distance explorée le long du trait. L’écart maximal borne le déplacement de chaque point. À zéro, le geste retrouve ses coordonnées d’origine. Télécharger le SVG et son InkML avant de fermer la page. Les dessins restent en mémoire pendant la séance.
+
+Le [programme Rust](examples/main_levee.rs) fonctionne aussi sans navigateur. La première commande reproduit les exemples. La seconde traite un fichier seul avec, dans l’ordre, le rayon, l’écart maximal et la largeur maximale de plume, dans les unités du fichier.
+
+```sh
+cargo run --locked --example main_levee
+cargo run --locked --example main_levee -- examples/volute.inkml 17 3 14
+```
+
+Le résultat de la seconde commande se trouve dans `target/main-levee/ornement.{svg,inkml,png}`. L’InkML est la copie exacte de l’entrée. Pour régulariser uniquement certains traits d’une lettrine, voir [le O et ses neuf traits de décor](docs/reports/phase-5.md).
+
 ## Composer une lettrine
 
 [![B azur à rinceaux et entrelacs](examples/B-azur-42.png)](examples/B-azur-42.svg)
@@ -79,6 +98,7 @@ Le [programme Rust](examples/o.rs) part de la main `eduscol-2013-a` de Cursive, 
 - `Gesture::Inkml(xml)` lit les traces explicites de Cursive et Core. Les canaux X et Y sont requis. Une pression F absente vaut 0,5 pour le calcul. Les données originales, y compris les temps et les annotations, restent dans `Drawing::source`.
 - `gesture.draw(pen)?` renvoie un dessin qui emprunte sa source. `drawing.svg_path()` fournit un chemin composé fermé et `drawing.svg(256)` un document carré de 256 pixels de côté. Enregistrer la source à côté du SVG pour conserver les gestes après fermeture.
 - `gesture.draw_with(pen, effects)?` applique les [réglages facultatifs de la plume](docs/reports/phase-1b.md). Ils sont tous désactivés dans `Effects::default()`.
+- `gesture.regularize(settings)?` fournit les axes corrigés par `centerlines()`, la source par `source()` et le rendu par `draw(pen, effects)`. Pour un ornement seul, `regularize::svg(xml, pen, effects, settings)?` produit le SVG lié au compagnon. L’équivalent WebAssembly est `nib.regularized(xml, radius, tolerance)`.
 - `initial::Initial::new(master, xml, pen, effects)?` prépare la lettrine. Enregistrer `initial.svg(initial::Palette::Azur)` et `initial.companion()` dans deux fichiers de même nom de base.
 
 Les largeurs sont exprimées dans les unités du geste. L’axe y descend. L’angle positif du bec monte depuis l’horizontale vers la droite. `Pen::Broad` prend une largeur, une épaisseur et un angle en degrés. `Pen::Pointed` interpole les diamètres minimal et maximal selon la pression. `Pen::Brush` multiplie la largeur par la pression et effile chaque extrémité sur une fraction de la longueur du trait, comprise dans ]0, 0,5].
@@ -106,6 +126,7 @@ Les tests comparent les pixels produits par resvg aux PNG versionnés. La comman
 
 ## Documentation
 
+- [Rapport de phase 5 et limites de la régularisation](docs/reports/phase-5.md)
 - [Rapport de phase 4 et méthode de génération des ornements](docs/reports/phase-4.md)
 - [Rapport de phase 3](docs/reports/phase-3.md) et [décision SVG](docs/decision-svg.md)
 - [Rapport de phase 1b et paramètres physiques](docs/reports/phase-1b.md)

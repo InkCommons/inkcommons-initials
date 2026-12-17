@@ -83,3 +83,9 @@ Le 18 décembre 2026, reprise du code propre d’**Azlen Elza**, *Initialis*, r�
 | [field.js](https://github.com/azlen/initialis/blob/6cf93f7d3d2922efdbeb86cafa27f39758be9398/render/src/field.js) | Adaptation du champ de dégagement et du marquage. Mesure sur grille à partir des contours SVG calculés par le moteur de plume. |
 
 Les extrémités du geste, les chemins en ruban, les feuilles, les fleurs, le semis et les entrelacs sont traités dans le [code Rust](../src/ornament/). La tresse à deux brins utilise une construction originale en courbes cubiques. Aucun code des deux générateurs d’entrelacs étudiés en phase 0 n’est repris. Aucun fichier de police, bibliothèque embarquée, texture ni dessin tiers supplémentaire n’est utilisé.
+
+## Phase 5. Volute de contrôle
+
+**Volute avec perturbations simulées**, InkCommons Initials, 18 décembre 2026, [licence MIT](../LICENSE). [InkML de référence](../examples/volute.inkml). Dessin original de neuf traits, construit à partir de courbes et de points posés. Des perturbations numériques ont été ajoutées aux positions intermédiaires. Le temps et la pression sont synthétiques. Aucune capture d’une personne n’est incluse.
+
+Le [fichier mixte](../examples/O-volute.inkml) reprend les deux traces du O de la variante principale des [lombardes](../data/alphabets/lombardes/ductus.json), source `delamotte-12`. Les neuf traces suivantes reprennent la volute tournée d’un quart de tour vers la gauche, réduite au facteur 0,144, placée dans la contreforme et décalée de deux secondes. Les deux fichiers constituent des entrées distinctes des tests. La régularisation ne les réécrit jamais.

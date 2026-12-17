@@ -41,3 +41,11 @@ L’encodage attendu est UTF-8. Un espace, un changement de fin de ligne ou une 
 Le [B de graine 42](../examples/B-azur-42.svg) possède les mêmes six calques et le même [geste compagnon](../examples/B-azur-42.inkml). Le groupe `decor` porte la graine dans `data-seed`. Les sous-groupes `rinceaux` et `filigrane` appartiennent à Ornements. Les sous-groupes `semis` et `entrelacs` appartiennent à Dorure. Le moteur utilise les extrémités des traits et la géométrie des contours pour guider le décor. Ces motifs générés ne représentent aucune trace manuscrite supplémentaire. Ils ne portent donc pas de `data-traces`.
 
 Les deux découpes SVG des rinceaux et du filigrane reprennent la géométrie au moment de la composition. Si la lettre change ensuite de place ou de forme, vérifier aussi ces découpes et le semis. Régénérer dans un autre fichier pour conserver les retouches.
+
+## Extension de phase 5
+
+Pour un [ornement seul](../examples/volute.inkml), le SVG utilise `data-master="ornement"`. Pour une [lettrine avec un décor manuscrit](../examples/O-volute.svg), la clé du modèle de lettre reste sur la racine. Le SHA-256 couvre le fichier InkML entier dans les deux cas.
+
+La sélection des traces du décor se fait à l’appel de `Initial::with_hand`. Elle ne change pas le format InkML. Dans le [O de démonstration](../examples/O-volute.inkml), les indices 0 et 1 appartiennent à la lettre. Les indices 2 à 10 figurent dans `data-traces` du sous-groupe `manuscrit` du calque Ornements. Chaque trait visible y a son propre chemin `trait-N`, dans l’ordre du geste. Les indices désignent les traces en contact avec le papier. Un trait sans dépôt reste dans le compagnon et la liste du groupe.
+
+Les attributs `data-radius` et `data-tolerance` du sous-groupe rappellent les réglages dans les unités du geste. Aucun échantillon corrigé ne remplace la capture. Toute modification du décor dans un éditeur SVG reste indépendante de l’original.
