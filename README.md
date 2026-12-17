@@ -1,6 +1,24 @@
 # InkCommons Initials
 
-Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli. La phase 1 couvre trois outils et conserve le geste source. [Licence MIT](LICENSE).
+Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli et conserve le geste source. [Licence MIT](LICENSE).
+
+## Rejouer les 26 lombardes
+
+Ouvrir [demo/index.html](demo/index.html) directement dans un navigateur. La page fonctionne hors ligne, sans serveur. Choisir une lettre dans la grille ou au clavier, puis changer de plume ou de vitesse. Le point rouge disparaît pendant les levés. Les flèches changent de lettre et la lecture suivie avance jusqu’au Z. Chaque lettre propose le téléchargement de son geste InkML et du SVG obtenu avec la plume sélectionnée.
+
+[![Planche des 26 lombardes à la plume pointue](demo/lombardes.png)](demo/lombardes.png)
+
+Les [planches historiques](docs/sources.md) donnent les silhouettes. L’ordre, le sens, la pression et les pauses sont des reconstitutions pédagogiques. Le [maître des lombardes](data/alphabets/lombardes/ductus.json) suit la [spécification v1](docs/spec/ductus-v1.md) et son [schéma JSON](docs/spec/ductus-v1.schema.json).
+
+Pour régénérer les 26 couples InkML et SVG à la plume pointue, la planche et les données de la démonstration dans `target/lombardes/`, exécuter la commande suivante.
+
+```sh
+cargo run --locked --example lombardes
+```
+
+Après vérification visuelle d’une modification du maître, mettre à jour les deux références avec `cp target/lombardes/encre.js target/lombardes/lombardes.png demo/`. Le script de contrôle les régénère à part et compare les fichiers octet par octet.
+
+## Les trois plumes
 
 | Plume large à 30° | Plume pointue | Pinceau |
 |---|---|---|
@@ -19,6 +37,7 @@ Le [programme Rust](examples/o.rs) part de la main `eduscol-2013-a` de Cursive, 
 
 ## Entrées et sorties
 
+- `ductus::sample(json)?` produit un `Replay` par variante avec ses points ordonnés et son InkML. Transmettre `&replay.points` à `Gesture::Cursive` ou `&replay.inkml` à `Gesture::Inkml`.
 - `Gesture::Cursive(&points)` accepte les `PenPoint` de `inkcommons_initials::cursive::layout_french_hand`. Un point avec `pen_down == 0` ouvre un trait.
 - `Gesture::Inkml(xml)` lit les traces explicites de Cursive et Core. Les canaux X et Y sont requis. Une pression F absente vaut 0,5 pour le calcul. Les données originales, y compris les temps et les annotations, restent dans `Drawing::source`.
 - `gesture.draw(pen)?` renvoie un dessin qui emprunte sa source. `drawing.svg_path()` fournit un chemin composé fermé et `drawing.svg(256)` un document carré de 256 pixels de côté. Enregistrer la source à côté du SVG pour conserver les gestes après fermeture.
@@ -37,11 +56,14 @@ wasm-bindgen --target web --out-dir target/web target/wasm32-unknown-unknown/rel
 
 Après initialisation, `cursive_inkml("O", "eduscol-2013-a", 7n)` produit la source. `Nib.broad(0.155, 0.015, 30)` crée la plume. Appeler `inkml(xml, 256)` sur cette instance pour obtenir le SVG, puis `free()`. Les deux autres constructeurs sont `Nib.pointed(min, max)` et `Nib.brush(width, taper)`.
 
+Pour le A lombard, passer le texte JSON du maître à `ductus_inkml(json, "A", "principale")`. Dans le repère de cet alphabet, la planche utilise `Nib.pointed(1.4, 18)`.
+
 Les tests comparent les pixels produits par resvg aux PNG versionnés. La commande explicite `cargo test --locked --test rendus -- --ignored` remplace ces références. Examiner les différences avant de valider un changement.
 
 ## Documentation
 
-- [Rapport de phase 1 et choix du futur format de ductus](docs/reports/phase-1.md)
+- [Rapport de phase 2 et options pour le SVG composite](docs/reports/phase-2.md)
+- [Rapport de phase 1](docs/reports/phase-1.md) et [choix du format de ductus](docs/decision-ductus.md)
 - [Stratégie retenue](docs/decision-strategie.md) et [décision de licence](docs/licence-proposee.md)
 - [Sources](docs/sources.md) et [revue des dépendances](docs/dependances.md)
 - [État des lieux](docs/etat-des-lieux.md) et [rapport de phase 0](docs/reports/phase-0.md)
