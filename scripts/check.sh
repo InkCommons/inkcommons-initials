@@ -11,6 +11,11 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo clippy --locked --lib --target "$target" -- -D warnings
 cargo test --locked
 
+# Régénérer les exports en dehors des sources et contrôler la démonstration.
+cargo run --locked --example lombardes
+cmp target/lombardes/encre.js demo/encre.js
+cmp target/lombardes/lombardes.png demo/lombardes.png
+
 # Une nouvelle dépendance ou version demande une revue avant ajout à la liste.
 # On inclut les scripts de construction et les macros, en excluant les tests.
 tree=$(cargo tree --locked --target "$target" --edges normal,build --prefix none)

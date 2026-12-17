@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lombardes · InkCommons Initials</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="encre.js"></script>
+  <script defer src="lecture.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 32 32" width="31" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M16 0 30 16 16 32 2 16ZM16 7 9 16 16 25 23 16Z"/></svg>InkCommons <span>Initials</span></div>
+    <a href="lombardes.png" download>Télécharger la planche ↓</a>
+  </header>
+  <main>
+    <section class="study" aria-label="Étude du tracé">
+      <div class="paper">
+        <div class="folio"><strong id="name"></strong><span id="number"></span></div>
+        <canvas width="800" height="800" id="canvas" role="img"></canvas>
+        <div class="metrics"><span id="status"></span><span id="clock"></span></div>
+      </div>
+      <input id="position" type="range" min="0" step="1" value="0" aria-label="Position dans le geste">
+      <div class="controls">
+        <button id="prev" title="Lettre précédente" aria-label="Lettre précédente">←</button>
+        <button id="play">Rejouer</button>
+        <button id="next" title="Lettre suivante" aria-label="Lettre suivante">→</button>
+        <select id="speed" aria-label="Vitesse">
+          <option value=".5">× 0,5</option><option value="1" selected>× 1</option>
+          <option value="1.5">× 1,5</option><option value="2">× 2</option>
+        </select>
+      </div>
+    </section>
+    <section class="catalog">
+      <div class="label">Étude de ductus <span>·</span> 01</div>
+      <h1>Lombardes</h1>
+      <p>Choisissez une capitale pour suivre la plume. Le point rouge marque sa position et disparaît à chaque levé.</p>
+      <div id="grid" role="group" aria-label="Les 26 capitales"></div>
+      <div class="options">
+        <label>Outil
+          <select id="pen">
+            <option>Plume pointue</option><option>Plume large à 30°</option><option>Pinceau</option>
+          </select>
+        </label>
+        <label><input id="auto" type="checkbox"> Lecture suivie</label>
+      </div>
+      <div class="downloads"><a id="ink">Geste InkML ↓</a><a id="svg">Contour SVG ↓</a></div>
+    </section>
+  </main>
+  <footer>
+    <strong>Restitution pédagogique</strong>
+    <span id="source"></span>
+    <span>Ordre, pression et temps reconstitués. <a href="../docs/sources.md">Sources</a></span>
+  </footer>
+</body>
+</html>
