@@ -4,6 +4,30 @@ Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli e
 
 ## Composer une lettrine
 
+[![B azur à rinceaux et entrelacs](examples/B-azur-42.png)](examples/B-azur-42.svg)
+
+Le [B orné](examples/B-azur-42.svg) se régénère entièrement en Rust. La troisième valeur est la graine du décor. Changer cette valeur conserve [le même InkML](examples/B-azur-42.inkml). Sans graine, on obtient les motifs fixes de phase 3.
+
+```sh
+cargo run --locked --example lettrine -- B azur 42
+```
+
+Le [programme](examples/lettrine.rs) écrit les trois fichiers `B-azur-42.svg`, `B-azur-42.inkml` et `B-azur-42.png` dans `target/lettrines/`. Pour sélectionner les familles indépendamment en Rust, voici une fonction qui conserve les rinceaux, le filigrane et le semis sans la tresse du cadre.
+
+```rust
+use inkcommons_initials::{initial::{Initial, Palette}, ornament::Ornaments};
+
+fn decor(initial: &Initial<'_>) -> String {
+    let mut motifs = Ornaments::all(42);
+    motifs.braid = false;
+    initial.svg_with(Palette::Azur, motifs)
+}
+```
+
+Les autres interrupteurs sont `vines`, `filigree` et `poisson`. Les [algorithmes Rust](src/ornament/) incluent une adaptation partielle d’Initialis. Conserver la [notice MIT d’Azlen Elza](LICENSES/Initialis-MIT.txt) avec le code et les distributions du moteur.
+
+## Conserver le geste
+
 [![B lombard sur fond azur](examples/B-azur.png)](examples/B-azur.svg)
 
 Le [SVG éditable](examples/B-azur.svg) possède six calques. Garder [le geste InkML](examples/B-azur.inkml) à côté, sous le même nom de base. L’[exemple Rust](examples/lettrine.rs) prend une capitale de A à Z et une palette parmi `vermillon`, `azur`, `vert-de-gris` et `or`.
@@ -67,6 +91,7 @@ Pour obtenir les liaisons JavaScript, utiliser le programme `wasm-bindgen` 0.2.1
 
 ```sh
 wasm-bindgen --target web --out-dir target/web target/wasm32-unknown-unknown/release/inkcommons_initials.wasm
+cp LICENSES/Initialis-MIT.txt target/web/
 ```
 
 Après initialisation, `cursive_inkml("O", "eduscol-2013-a", 7n)` produit la source. `Nib.broad(0.155, 0.015, 30)` crée la plume. Appeler `inkml(xml, 256)` sur cette instance pour obtenir le SVG, puis `free()`. Les deux autres constructeurs sont `Nib.pointed(min, max)` et `Nib.brush(width, taper)`.
@@ -75,10 +100,13 @@ Pour le A lombard, passer le texte JSON du maître à `ductus_inkml(json, "A", "
 
 Sur cette plume, `initial("ductus-v1/lombardes/A/principale", xml, "azur")` produit le SVG composite. Enregistrer la chaîne `xml` en UTF-8 telle quelle. La fonction `matches_companion(svg, master, xml)` vérifie la clé et l’empreinte.
 
+La méthode `ornamented("ductus-v1/lombardes/A/principale", xml, "azur", 42)` active les quatre familles de motifs pour la graine choisie.
+
 Les tests comparent les pixels produits par resvg aux PNG versionnés. La commande explicite `cargo test --locked --test rendus -- --ignored` remplace ces références. Examiner les différences avant de valider un changement.
 
 ## Documentation
 
+- [Rapport de phase 4 et méthode de génération des ornements](docs/reports/phase-4.md)
 - [Rapport de phase 3](docs/reports/phase-3.md) et [décision SVG](docs/decision-svg.md)
 - [Rapport de phase 1b et paramètres physiques](docs/reports/phase-1b.md)
 - [Rapport de phase 2 et comparaison des structures SVG](docs/reports/phase-2.md)

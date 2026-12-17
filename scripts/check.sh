@@ -20,6 +20,11 @@ for extension in svg inkml png; do
     cmp "target/lettrines/B-azur.$extension" "examples/B-azur.$extension"
 done
 cargo run --locked --example reassocier -- examples/B-azur.svg target/lombardes/*.inkml
+cargo run --locked --example lettrine -- B azur 42
+for extension in svg inkml png; do
+    cmp "target/lettrines/B-azur-42.$extension" "examples/B-azur-42.$extension"
+done
+cmp examples/B-azur.inkml examples/B-azur-42.inkml
 
 # Une nouvelle dépendance ou version demande une revue avant ajout à la liste.
 # On inclut les scripts de construction et les macros, en excluant les tests.

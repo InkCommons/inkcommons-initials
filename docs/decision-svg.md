@@ -35,3 +35,9 @@ cargo run --locked --example reassocier -- examples/B-azur.svg target/lombardes/
 Le programme affiche la clé du maître, l’empreinte et les noms des fichiers identiques. Il échoue si aucun candidat ne convient. Dans cet exemple, il retrouve `target/lombardes/B.inkml`. Pour un SVG renommé `chapitre.svg`, placer une copie du candidat vérifié sous le nom `chapitre.inkml`, sans écraser un autre geste. Un contrôle indépendant avec `sha256sum chapitre.inkml` doit retrouver la valeur hexadécimale de `data-inkml-sha256`.
 
 L’encodage attendu est UTF-8. Un espace, un changement de fin de ligne ou une nouvelle sérialisation XML modifie l’empreinte. Si l’éditeur a supprimé les attributs ou si le maître a évolué, revenir à la copie d’origine ou à la révision archivée. Une régénération du SVG doit se faire à part pour préserver les retouches.
+
+## Extension de phase 4
+
+Le [B de graine 42](../examples/B-azur-42.svg) possède les mêmes six calques et le même [geste compagnon](../examples/B-azur-42.inkml). Le groupe `decor` porte la graine dans `data-seed`. Les sous-groupes `rinceaux` et `filigrane` appartiennent à Ornements. Les sous-groupes `semis` et `entrelacs` appartiennent à Dorure. Le moteur utilise les extrémités des traits et la géométrie des contours pour guider le décor. Ces motifs générés ne représentent aucune trace manuscrite supplémentaire. Ils ne portent donc pas de `data-traces`.
+
+Les deux découpes SVG des rinceaux et du filigrane reprennent la géométrie au moment de la composition. Si la lettre change ensuite de place ou de forme, vérifier aussi ces découpes et le semis. Régénérer dans un autre fichier pour conserver les retouches.
