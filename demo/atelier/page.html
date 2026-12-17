@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier du geste · InkCommons Initials</title>
+<style>
+:root{color:#19375a;background:#f6f1e4;font:16px/1.5 system-ui,sans-serif;--red:#a83221;--paper:#fffdf6;--rule:#d8caab}
+*{box-sizing:border-box}
+body{max-width:1180px;margin:auto;padding:18px 4vw}
+header,nav,footer,.title,.tools,.links,figcaption{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.title,figcaption{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding-bottom:14px}
+.brand{font:bold 23px Georgia,serif}
+.brand i{font-weight:normal}
+.brand b,.number,a,output{color:var(--red)}
+.number{letter-spacing:.13em;text-transform:uppercase;font-size:12px;font-weight:bold}
+h1{font:normal clamp(30px,4vw,47px) Georgia,serif;margin:0}
+.title{margin:24px 0 16px}
+button,select,.links a{border:1px solid var(--rule);padding:9px 14px;background:var(--paper);font:inherit;color:inherit;cursor:pointer;border-radius:4px;text-decoration:none}
+button[aria-pressed=true],.links a:last-child{background:#19375a;color:white;border-color:#19375a}
+button:disabled,.links a:not([href]){opacity:.5;cursor:default}
+button:hover:enabled,select:hover,.links a[href]:hover{border-color:var(--red)}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+figure{margin:0;background:var(--paper);border:1px solid var(--rule);box-shadow:0 6px 16px #47321a09}
+figcaption{padding:10px 16px;border-bottom:1px solid var(--rule);font-weight:600;min-height:54px}
+figcaption button{font-size:13px;padding:4px 9px}
+.stage{aspect-ratio:640/420;position:relative;overflow:hidden}
+img,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+img:not([src]){visibility:hidden}
+canvas{touch-action:none;cursor:crosshair}
+.empty{position:absolute;inset:40% 15% auto;text-align:center;color:#6b6257;pointer-events:none}
+.tools{margin:22px 0 14px;gap:25px;align-items:flex-start}
+.tools label{flex:1;min-width:145px;font-size:14px;font-weight:600}
+input,select{display:block;width:100%;accent-color:var(--red);margin:10px 0 0}
+input{height:40px}
+output{float:right;font-variant-numeric:tabular-nums}
+footer{padding:16px 0;border-top:1px solid var(--rule)}
+small,#status{font-size:14px;color:#625b50}
+#status{max-width:55%}
+#status.error{color:var(--red)}
+@media(max-width:720px){section{grid-template-columns:1fr}.tools{gap:12px}.tools label{flex:1 1 43%;min-width:120px}#status{max-width:none}nav{gap:6px}button{padding:8px;font-size:14px}.title{margin-top:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>◆</b> InkCommons <i>Initials</i></div><small>Atelier local · Aucune donnée envoyée</small></header>
+<main>
+<div class="title"><h1>Ornement à main levée</h1>
+<nav aria-label="Source du geste">
+<button id="sample" aria-pressed="true">Exemple</button>
+<button id="draw" aria-pressed="false">Dessiner</button>
+<button id="import">Ouvrir un InkML</button>
+<input hidden style="display:none" type="file" id="file" accept=".inkml,.xml">
+</nav></div>
+<section>
+<figure><figcaption><span><span class="number">01</span> · Geste source</span>
+<button id="undo" disabled>Annuler un trait</button></figcaption>
+<div class="stage"><img id="raw" alt="Tracé brut"><canvas hidden width="1280" height="840" id="sheet" aria-label="Zone de dessin"></canvas>
+<span class="empty" id="hint" hidden>Tracez ici à la souris, au doigt ou au stylet.</span></div></figure>
+<figure><figcaption><span><span class="number">02</span> · Geste régularisé</span><small id="count"></small></figcaption>
+<div class="stage"><img id="clean" alt="Résultat du filtre"></div></figure>
+</section>
+<div class="tools">
+<label>Outil<select id="tool"><option>Plume pointue</option><option>Plume large à 30°</option><option>Pinceau</option></select></label>
+<label>Largeur <output id="w"></output><input type="range" id="width" min="0.5" max="36" step="0.5" value="14"></label>
+<label>Rayon <output id="r"></output><input type="range" id="radius" min="1" max="48" step="1" value="17"></label>
+<label>Écart maximal <output id="t"></output><input type="range" id="tolerance" min="0" max="12" step="0.25" value="3"></label>
+</div>
+<footer><span id="status" role="status">Chargement du moteur Rust…</span>
+<div class="links"><a id="ink">InkML original ↓</a><a id="svg">SVG régularisé ↓</a></div></footer>
+<small>Les longueurs suivent les unités du geste. Ramenez l’écart à zéro pour vérifier le tracé brut. Le fichier InkML conserve les traits avant correction.</small>
+</main>
