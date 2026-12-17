@@ -15,6 +15,11 @@ cargo test --locked
 cargo run --locked --example lombardes
 cmp target/lombardes/encre.js demo/encre.js
 cmp target/lombardes/lombardes.png demo/lombardes.png
+cargo run --locked --example lettrine
+for extension in svg inkml png; do
+    cmp "target/lettrines/B-azur.$extension" "examples/B-azur.$extension"
+done
+cargo run --locked --example reassocier -- examples/B-azur.svg target/lombardes/*.inkml
 
 # Une nouvelle dépendance ou version demande une revue avant ajout à la liste.
 # On inclut les scripts de construction et les macros, en excluant les tests.

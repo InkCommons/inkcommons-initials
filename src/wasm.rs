@@ -70,6 +70,18 @@ impl Nib {
             .map(|d| d.svg(size))
             .map_err(|e| e.to_string())
     }
+
+    /// La chaîne XML reçue est le compagnon à enregistrer à côté du SVG.
+    pub fn initial(&self, master: &str, xml: &str, palette: &str) -> Result<String, String> {
+        let initial =
+            crate::initial::Initial::new(master, xml, self.0, self.1).map_err(|e| e.to_string())?;
+        Ok(initial.svg(palette.parse()?))
+    }
+}
+
+#[wasm_bindgen]
+pub fn matches_companion(svg: &str, master: &str, xml: &str) -> bool {
+    crate::initial::matches_companion(svg, master, xml)
 }
 
 /// Renvoie l’encre avant tout calcul de contour pour conserver la source côté hôte.

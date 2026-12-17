@@ -44,3 +44,14 @@ Le tableau précédent décrit le verrou de phase 1. Le verrou de phase 2 ajoute
 
 - Serde, serde_core et serde_derive 1.0.230 figuraient déjà dans le verrou. Ils sont désormais dans le graphe WebAssembly. Tous trois déclarent MIT OR Apache-2.0.
 - [serde_json 1.0.157](https://docs.rs/crate/serde_json/1.0.157/source/Cargo.toml) et [itoa 1.0.19](https://docs.rs/crate/itoa/1.0.19/source/Cargo.toml) déclarent MIT OR Apache-2.0. [zmij 1.0.23](https://docs.rs/crate/zmij/1.0.23/source/Cargo.toml) déclare MIT. Ces trois paquets sont écrits en Rust. Le contrôle de la cible inclut les six entrées supplémentaires.
+
+## Phases 1b et 3, 18 décembre 2026
+
+La phase 1b réutilise kurbo et les lecteurs existants. La phase 3 calcule l’empreinte du compagnon avec [sha2](https://docs.rs/sha2/latest/sha2/) 0.11.3, sans fonctionnalités par défaut, et [Digest](https://docs.rs/digest/0.11.3/digest/trait.Digest.html). La documentation embarquée et les manifestes des versions verrouillées ont été consultés. Les huit nouveaux paquets déclarent tous `MIT OR Apache-2.0`. Le verrou contient désormais 73 paquets externes.
+
+| Cible | Paquets ajoutés au verrou | Rôle |
+|---|---|---|
+| WebAssembly et hôte | sha2 0.11.3, digest 0.11.3, block-buffer 0.12.2, crypto-common 0.2.2, hybrid-array 0.4.16, typenum 1.20.1 | SHA-256 en Rust, interfaces et tampons de taille fixe. Aucun script de construction dans ces six paquets. |
+| Selon l’architecture native | cpufeatures 0.3.2, libc 0.2.191 | Détection de capacités matérielles et interfaces système pour certaines plateformes. Absents du graphe `wasm32-unknown-unknown`. |
+
+L’[inventaire vérifié](../scripts/wasm-deps.txt) inclut le module et 37 dépendances pour WebAssembly. Inkscape 1.2.2 a servi à un essai d’édition indépendant. Aucun binaire de cet éditeur n’est distribué ni nécessaire au script de contrôle.

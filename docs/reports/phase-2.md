@@ -37,4 +37,4 @@ Le SVG inclurait dans ses métadonnées versionnées l’InkML, la référence d
 
 Un seul fichier permettrait de retrouver la lettre et de changer de plume. Il serait plus volumineux et transmettrait aussi les données du geste. Un éditeur tiers peut supprimer les métadonnées ou modifier les contours seuls. Il faudrait détecter cette divergence et demander quelle version préserver avant de régénérer la lettre.
 
-**Choix ouvert.** Le critère à départager est la facilité d’échange du dessin seul face à la reprise complète du geste depuis un fichier unique. Aucune structure composite n’a été implémentée. La phase 3 attend la décision du mainteneur.
+**Décision du mainteneur du 18 décembre 2026.** [Option 1 retenue](../decision-svg.md). Le dessin seul peut circuler et le geste reste dans un compagnon InkML de même nom de base. La phase 3 est autorisée.

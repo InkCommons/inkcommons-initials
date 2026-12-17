@@ -2,6 +2,7 @@
 //! Le dessin emprunte sa source intacte. Seule sa projection géométrique est fusionnée.
 
 pub mod ductus;
+pub mod initial;
 mod inkml;
 mod physics;
 mod smooth;
@@ -41,6 +42,7 @@ pub enum Error {
     InvalidPen,
     InvalidSample,
     InvalidInkml,
+    InvalidMaster,
     OutOfRange,
     NoArea,
 }
@@ -51,6 +53,7 @@ impl std::fmt::Display for Error {
             Self::InvalidPen => "Paramètres de plume invalides",
             Self::InvalidSample => "Échantillon non fini ou pression hors de [0, 1]",
             Self::InvalidInkml => "InkML invalide ou format de trace non pris en charge",
+            Self::InvalidMaster => "Identifiant du maître invalide",
             Self::OutOfRange => "Coordonnées hors de la grille de calcul",
             Self::NoArea => "Aucune surface encrée",
         })

@@ -1,0 +1,4 @@
+# Conserver exactement les octets du geste, y compris les fins de ligne.
+*.inkml -text
+*.svg text eol=lf
+demo/encre.js text eol=lf

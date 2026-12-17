@@ -7,3 +7,31 @@ Le dessin est un SVG standard à groupes éditables. Le geste reste dans un InkM
 La racine SVG porte l’identifiant du maître dans `data-master` et le SHA-256 des octets exacts de l’InkML dans `data-inkml-sha256`. Aucun point du geste n’est incorporé. Les groupes dérivés du geste indiquent les traces utilisées. Les couches décoratives sont indépendantes.
 
 Pour réassocier un fichier, relever l’identifiant du maître, retrouver les candidats, puis comparer leur empreinte avec celle du SVG. Renommer une copie du compagnon correspondant en gardant la base du nom du SVG. À défaut de correspondance, conserver le dessin et l’encre séparément. Ne pas remplacer l’empreinte sur la seule foi du nom. L’empreinte contrôle l’identité du fichier source. Elle ne garantit ni l’auteur ni l’absence de retouches du dessin.
+
+## Correspondance dans les exports de phase 3
+
+Le nom de base est libre. L’exemple associe [B-azur.svg](../examples/B-azur.svg) et [B-azur.inkml](../examples/B-azur.inkml). Le maître `ductus-v1/lombardes/B/principale` désigne la variante `principale` de la capitale B dans le [document des lombardes](../data/alphabets/lombardes/ductus.json). Le format de cet identifiant se lit dans l’ordre version, alphabet, lettre, variante. Pour une autre source, fournir un identifiant stable avec lettres ASCII, chiffres ou caractères `-_.:/`. Il ne s’agit pas d’une adresse à ouvrir.
+
+Les indices de `data-traces` commencent à zéro. Ils suivent l’ordre des traces en contact avec le papier, y compris dans les groupes de traces, en ignorant les traces `type="penUp"`. Un espace sépare deux indices. Les indices restent valables quand l’InkML ne possède aucun `xml:id`. Dans le B, `0 1 2 3 4 5 6` correspond aux sept traces `t0` à `t6`.
+
+| Groupe SVG | Rapport au geste |
+|---|---|
+| `fond`, `cadre` | Indépendants, sans attribut de traces. |
+| `contreformes` | Même liste que la lettre. Les ouvertures sont déduites de l’union complète. Chaque surface colorée sous la lettre a un identifiant local `vide-N`. Le groupe peut être vide. |
+| `lettre` | Toutes les traces indiquées contribuent au calcul du chemin composé. Les traits restent séparés dans l’InkML. Un segment du contour fusionné ne permet pas de retrouver à lui seul un trait précis. |
+| `ornements`, `dorure` | Motifs fixes du spécimen, sans attribut de traces. |
+
+Les groupes portent des noms de calque Inkscape. Le rendu utilise des éléments SVG standard. Déplacer ensemble la lettre et ses contreformes pour conserver leur alignement. La lettre reste ajourée si on masque les contreformes.
+
+## Vérifier et réassocier
+
+Depuis la racine du dépôt, ces commandes régénèrent les compagnons possibles puis cherchent le bon fichier en lecture seule.
+
+```sh
+cargo run --locked --example lombardes
+cargo run --locked --example reassocier -- examples/B-azur.svg target/lombardes/*.inkml
+```
+
+Le programme affiche la clé du maître, l’empreinte et les noms des fichiers identiques. Il échoue si aucun candidat ne convient. Dans cet exemple, il retrouve `target/lombardes/B.inkml`. Pour un SVG renommé `chapitre.svg`, placer une copie du candidat vérifié sous le nom `chapitre.inkml`, sans écraser un autre geste. Un contrôle indépendant avec `sha256sum chapitre.inkml` doit retrouver la valeur hexadécimale de `data-inkml-sha256`.
+
+L’encodage attendu est UTF-8. Un espace, un changement de fin de ligne ou une nouvelle sérialisation XML modifie l’empreinte. Si l’éditeur a supprimé les attributs ou si le maître a évolué, revenir à la copie d’origine ou à la révision archivée. Une régénération du SVG doit se faire à part pour préserver les retouches.

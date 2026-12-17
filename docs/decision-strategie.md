@@ -51,7 +51,7 @@ Limiter le module Rust à la plume et aux alphabets. InkCommons garderait le ges
 
 Les fourchettes se recouvrent. Le critère déterminant est de pouvoir produire un SVG reproductible depuis un geste sans dépendre de deux modifications amont. **A** est préférable avec les informations actuelles. **B** deviendrait intéressante si Initialis souhaitait maintenir les deux interfaces et si une composition dans le navigateur convenait au mainteneur. Aucun contact n’a été pris.
 
-Deux choix ont été soumis séparément. Le mainteneur a retenu la [seconde possibilité pour le ductus](decision-ductus.md) le 18 décembre 2026. La structure du SVG reste ouverte.
+Deux choix ont été soumis séparément. Le 18 décembre 2026, le mainteneur a retenu la [seconde possibilité pour le ductus](decision-ductus.md) et la [première pour le SVG](decision-svg.md).
 
 | Sujet | Première possibilité | Seconde possibilité |
 |---|---|---|
