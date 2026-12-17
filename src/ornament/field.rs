@@ -16,6 +16,15 @@ pub(super) enum Zone {
 pub(super) struct Map(Vec<Zone>);
 
 impl Map {
+    /// Écarter les motifs générés du décor déjà tracé à la main.
+    pub fn reserve(&mut self, hand: &BezPath) {
+        for (zone, cover) in self.0.iter_mut().zip(Self::new(hand).0) {
+            if matches!(cover, Zone::Ink | Zone::Blocked) {
+                *zone = Zone::Blocked;
+            }
+        }
+    }
+
     pub fn new(path: &BezPath) -> Self {
         let mut rows = vec![Vec::<(f64, i32, bool)>::new(); N];
         let mut boundary = Vec::new();

@@ -1,4 +1,5 @@
 //! Lettrine SVG autonome. Le compagnon InkML est emprunté, jamais réécrit.
+use crate::regularize::{HandOrnament, HandPaths};
 use crate::{Effects, Error, Pen, inkml, ornament::Ornaments, sweep};
 use kurbo::{Affine, BezPath, PathEl, Point, Shape};
 use sha2::{Digest, Sha256};
@@ -57,11 +58,33 @@ pub struct Initial<'a> {
     letter: BezPath,
     counters: Vec<BezPath>,
     tips: Vec<Point>,
+    hand: Option<HandPaths>,
 }
 
 impl<'a> Initial<'a> {
     /// L’identifiant désigne le modèle précis, variante comprise.
     pub fn new(master: &'a str, xml: &'a str, pen: Pen, effects: Effects) -> Result<Self, Error> {
+        Self::compose(master, xml, pen, effects, None)
+    }
+
+    /// La lettre et son décor partagent le repère et le compagnon d’origine.
+    pub fn with_hand(
+        master: &'a str,
+        xml: &'a str,
+        pen: Pen,
+        effects: Effects,
+        hand: HandOrnament<'_>,
+    ) -> Result<Self, Error> {
+        Self::compose(master, xml, pen, effects, Some(hand))
+    }
+
+    fn compose(
+        master: &'a str,
+        xml: &'a str,
+        pen: Pen,
+        effects: Effects,
+        hand: Option<HandOrnament<'_>>,
+    ) -> Result<Self, Error> {
         if master.is_empty()
             || !master
                 .bytes()
@@ -70,9 +93,39 @@ impl<'a> Initial<'a> {
             return Err(Error::InvalidMaster);
         }
         effects.validate(pen)?;
-        let strokes = inkml::read(xml)?;
-        let traces = (0..strokes.len())
-            .map(|i| i.to_string())
+        let mut strokes = inkml::read(xml)?;
+        let mut indices: Vec<_> = (0..strokes.len()).collect();
+        let hand = if let Some(h) = hand {
+            if h.traces.is_empty() || h.traces.len() >= strokes.len() {
+                return Err(Error::InvalidSelection);
+            }
+            let mut selected = vec![false; strokes.len()];
+            for &i in h.traces {
+                if i >= selected.len() || selected[i] {
+                    return Err(Error::InvalidSelection);
+                }
+                selected[i] = true;
+            }
+            let mut ids = Vec::new();
+            let mut motifs = Vec::new();
+            // Parcours en ordre source, même si la sélection était désordonnée.
+            indices.retain(|&i| {
+                if selected[i] {
+                    ids.push(i);
+                    motifs.push(std::mem::take(&mut strokes[i]));
+                }
+                !selected[i]
+            });
+            strokes.retain(|s| !s.is_empty());
+            Some(HandPaths::render(
+                motifs, &ids, h.pen, h.effects, h.settings,
+            )?)
+        } else {
+            None
+        };
+        let traces = indices
+            .iter()
+            .map(usize::to_string)
             .collect::<Vec<_>>()
             .join(" ");
         let letter = sweep::outline(&strokes, pen, effects)?;
@@ -94,6 +147,7 @@ impl<'a> Initial<'a> {
             .flat_map(|s| [s[0].at, s[s.len() - 1].at])
             .collect();
         Ok(Self {
+            hand,
             tips,
             master,
             inkml: xml,
@@ -118,7 +172,10 @@ impl<'a> Initial<'a> {
 
     fn render(&self, palette: Palette, ornaments: Option<Ornaments>) -> String {
         let [field, frame, letter, counter, leaf, gold] = palette.colors();
-        let bounds = self.letter.bounding_box();
+        let mut bounds = self.letter.bounding_box();
+        if let Some(hand) = &self.hand {
+            bounds = bounds.union(hand.outline.bounding_box());
+        }
         let scale = 164. / bounds.width().max(bounds.height());
         let center = bounds.center();
         let transform = format!(
@@ -167,7 +224,13 @@ impl<'a> Initial<'a> {
                 * Affine::scale(scale)
                 * Affine::translate(-center.to_vec2());
             let tips: Vec<_> = self.tips.iter().map(|&p| fit * p).collect();
-            o.draw(&(fit * &self.letter), &tips, palette.colors())
+            let reserved = self.hand.as_ref().map(|h| fit * &h.outline);
+            o.draw(
+                &(fit * &self.letter),
+                &tips,
+                palette.colors(),
+                reserved.as_ref(),
+            )
         });
         layer(&mut svg, "ornements", "Ornements", leaf, None);
         if let Some((decor, _)) = &generated {
@@ -186,6 +249,14 @@ impl<'a> Initial<'a> {
                 )
                 .unwrap();
             }
+        }
+        if let Some(hand) = &self.hand {
+            writeln!(
+                svg,
+                r#"<g transform="{transform}" fill="{gold}">{} </g>"#,
+                hand.svg
+            )
+            .unwrap();
         }
         svg.push_str("</g>\n");
         layer(&mut svg, "dorure", "Dorure", gold, None);

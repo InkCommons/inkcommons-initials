@@ -34,11 +34,15 @@ impl Ornaments {
         letter: &BezPath,
         tips: &[Point],
         colors: [&str; 6],
+        reserved: Option<&BezPath>,
     ) -> (String, String) {
         let [field, frame, _, _, leaf, gold] = colors;
         let mut decor = String::new();
         let mut gilding = String::new();
-        let map = Map::new(letter);
+        let mut map = Map::new(letter);
+        if let Some(hand) = reserved {
+            map.reserve(hand);
+        }
         writeln!(decor, r#"<g id="decor" data-seed="{}">"#, self.seed).unwrap();
         if self.vines {
             let paths = growth::grow(

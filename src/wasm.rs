@@ -71,6 +71,17 @@ impl Nib {
             .map_err(|e| e.to_string())
     }
 
+    /// Ornement seul, pour l’atelier de tracé à main levée.
+    pub fn regularized(&self, xml: &str, radius: f64, tolerance: f64) -> Result<String, String> {
+        crate::regularize::svg(
+            xml,
+            self.0,
+            self.1,
+            crate::regularize::Regularization { radius, tolerance },
+        )
+        .map_err(|e| e.to_string())
+    }
+
     /// La chaîne XML reçue est le compagnon à enregistrer à côté du SVG.
     pub fn initial(&self, master: &str, xml: &str, palette: &str) -> Result<String, String> {
         let initial =

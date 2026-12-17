@@ -6,6 +6,7 @@ pub mod initial;
 mod inkml;
 pub mod ornament;
 mod physics;
+pub mod regularize;
 mod smooth;
 mod sweep;
 pub use physics::{Effects, Flow, Tines};
@@ -44,6 +45,8 @@ pub enum Error {
     InvalidSample,
     InvalidInkml,
     InvalidMaster,
+    InvalidRegularization,
+    InvalidSelection,
     OutOfRange,
     NoArea,
 }
@@ -55,6 +58,8 @@ impl std::fmt::Display for Error {
             Self::InvalidSample => "Échantillon non fini ou pression hors de [0, 1]",
             Self::InvalidInkml => "InkML invalide ou format de trace non pris en charge",
             Self::InvalidMaster => "Identifiant du maître invalide",
+            Self::InvalidRegularization => "Rayon ou tolérance de régularisation invalide",
+            Self::InvalidSelection => "Sélection des traces d’ornement invalide",
             Self::OutOfRange => "Coordonnées hors de la grille de calcul",
             Self::NoArea => "Aucune surface encrée",
         })
@@ -101,7 +106,15 @@ impl<'a> Gesture<'a> {
     /// Les paramètres physiques sont indépendants du geste conservé.
     pub fn draw_with(self, pen: Pen, effects: Effects) -> Result<Drawing<'a>, Error> {
         effects.validate(pen)?;
-        let strokes = match self {
+        let outline = sweep::outline(&self.strokes()?, pen, effects)?;
+        Ok(Drawing {
+            source: self,
+            outline,
+        })
+    }
+
+    fn strokes(self) -> Result<Vec<Vec<Sample>>, Error> {
+        match self {
             Self::Cursive(points) => points
                 .chunk_by(|_, next| next.pen_down != 0)
                 .map(|stroke| {
@@ -117,14 +130,9 @@ impl<'a> Gesture<'a> {
                         })
                         .collect()
                 })
-                .collect::<Result<Vec<Vec<Sample>>, Error>>()?,
-            Self::Inkml(xml) => inkml::read(xml)?,
-        };
-        let outline = sweep::outline(&strokes, pen, effects)?;
-        Ok(Drawing {
-            source: self,
-            outline,
-        })
+                .collect(),
+            Self::Inkml(xml) => inkml::read(xml),
+        }
     }
 }
 
