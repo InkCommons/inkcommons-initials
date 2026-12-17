@@ -281,3 +281,81 @@ fn pinceau_avec_pression_decroissante_pendant_attaque() {
     assert!(path.contains((12.5, 1.2).into()));
     assert!(!path.contains((12.5, 1.3).into()));
 }
+
+fn check_rounding(gesture: Gesture<'_>, pen: Pen, tolerance: f64) -> Vec<Vec<Point>> {
+    use inkcommons_initials::Effects;
+    let original = gesture.draw(pen).unwrap().outline;
+    let rounded = gesture
+        .draw_with(
+            pen,
+            Effects {
+                smooth: tolerance,
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .outline;
+    let vertices: Vec<_> = original
+        .elements()
+        .iter()
+        .filter_map(|el| match el {
+            PathEl::MoveTo(p) | PathEl::LineTo(p) => Some(*p),
+            _ => None,
+        })
+        .collect();
+    let mut prev = Point::ORIGIN;
+    let mut count = 0;
+    for &el in rounded.elements() {
+        match el {
+            PathEl::MoveTo(p) | PathEl::LineTo(p) => prev = p,
+            PathEl::QuadTo(c, p) => {
+                assert_eq!(c, vertices[count]);
+                assert!(prev.distance(c) <= tolerance + 1e-10);
+                assert!(p.distance(c) <= tolerance + 1e-10);
+                prev = p;
+                count += 1;
+            }
+            PathEl::ClosePath => (),
+            _ => panic!("Courbe inattendue"),
+        }
+    }
+    assert_eq!(count, vertices.len());
+    let mut flat = BezPath::new();
+    kurbo::flatten(rounded.iter(), tolerance / 40., |el| flat.push(el));
+    rings(&flat)
+}
+
+#[test]
+fn arrondis_bornes_sans_intersection_et_contreformes_conservees() {
+    for angle in [0_f64, 90., 45., -45.] {
+        let v = Vec2::from_angle(angle.to_radians()) * 80.;
+        check_rounding(Gesture::Cursive(&line(v.x, v.y)), BROAD, 0.2);
+    }
+    let circle: Vec<_> = (0..=180)
+        .map(|i| {
+            let v = Vec2::from_angle(TAU * i as f64 / 180.) * 50.;
+            PenPoint {
+                x: v.x,
+                y: v.y,
+                pen_down: u8::from(i != 0),
+                ..Default::default()
+            }
+        })
+        .collect();
+    contrast(
+        &check_rounding(Gesture::Cursive(&circle), BROAD, 0.02),
+        10.,
+        1.4,
+    );
+    let pen = Pen::Broad {
+        width: 0.155,
+        thickness: 0.015,
+        angle_deg: 30.,
+    };
+    let o = Gesture::Inkml(include_str!("../examples/o.inkml"));
+    contrast(&check_rounding(o, pen, 0.0005), 0.155, 0.030);
+    let crossing = Gesture::Inkml(
+        r#"<ink xmlns="http://www.w3.org/2003/InkML"><trace>0 0,60 60,0 60,60 0</trace></ink>"#,
+    );
+    check_rounding(crossing, BROAD, 12.);
+}

@@ -3,7 +3,10 @@
 
 pub mod ductus;
 mod inkml;
+mod physics;
+mod smooth;
 mod sweep;
+pub use physics::{Effects, Flow, Tines};
 #[cfg(target_arch = "wasm32")]
 mod wasm;
 
@@ -60,6 +63,8 @@ impl std::error::Error for Error {}
 struct Sample {
     at: Point,
     pressure: f64,
+    ms: Option<f64>,
+    angle: Option<f64>,
 }
 
 impl Sample {
@@ -68,7 +73,12 @@ impl Sample {
         if !at.is_finite() || !(0.0..=1.0).contains(&pressure) {
             return Err(Error::InvalidSample);
         }
-        Ok(Self { at, pressure })
+        Ok(Self {
+            at,
+            pressure,
+            ms: None,
+            angle: None,
+        })
     }
 }
 
@@ -81,6 +91,12 @@ pub struct Drawing<'a> {
 
 impl<'a> Gesture<'a> {
     pub fn draw(self, pen: Pen) -> Result<Drawing<'a>, Error> {
+        self.draw_with(pen, Effects::default())
+    }
+
+    /// Les paramètres physiques sont indépendants du geste conservé.
+    pub fn draw_with(self, pen: Pen, effects: Effects) -> Result<Drawing<'a>, Error> {
+        effects.validate(pen)?;
         let strokes = match self {
             Self::Cursive(points) => points
                 .chunk_by(|_, next| next.pen_down != 0)
@@ -91,14 +107,16 @@ impl<'a> Gesture<'a> {
                             if !p.time_ms.is_finite() {
                                 return Err(Error::InvalidSample);
                             }
-                            Sample::new(p.x, p.y, p.pressure)
+                            let mut sample = Sample::new(p.x, p.y, p.pressure)?;
+                            sample.ms = Some(p.time_ms);
+                            Ok(sample)
                         })
                         .collect()
                 })
                 .collect::<Result<Vec<Vec<Sample>>, Error>>()?,
             Self::Inkml(xml) => inkml::read(xml)?,
         };
-        let outline = sweep::outline(&strokes, pen)?;
+        let outline = sweep::outline(&strokes, pen, effects)?;
         Ok(Drawing {
             source: self,
             outline,

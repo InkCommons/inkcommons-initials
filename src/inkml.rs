@@ -13,12 +13,17 @@ fn number(raw: &str) -> Result<f64, Error> {
         .ok_or(Error::InvalidSample)
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 struct Format {
     count: usize,
     x: usize,
     y: usize,
     force: Option<(usize, f64, f64)>,
+    time: Option<(usize, f64)>,
+    tilt_x: Option<(usize, f64)>,
+    tilt_y: Option<(usize, f64)>,
+    azimuth: Option<(usize, f64)>,
+    elevation: Option<(usize, f64)>,
 }
 
 impl Format {
@@ -27,11 +32,30 @@ impl Format {
         let mut y = None;
         let mut force = None;
         let mut count = 0;
+        let mut extra = Self::default();
         for channel in node.children().filter(Node::is_element) {
             if !channel.has_tag_name((NS, "channel")) {
                 return Err(InvalidInkml);
             }
+            let units = channel.attribute("units");
+            let angle = match units {
+                None | Some("deg") => Some((count, 1.0)),
+                Some("rad") => Some((count, 1_f64.to_degrees())),
+                _ => None,
+            };
             match channel.attribute("name").ok_or(InvalidInkml)? {
+                "T" => {
+                    extra.time = match units {
+                        None | Some("ms") => Some((count, 1.0)),
+                        Some("s") => Some((count, 1000.0)),
+                        Some("us") => Some((count, 0.001)),
+                        _ => None,
+                    }
+                }
+                "OTx" => extra.tilt_x = angle,
+                "OTy" => extra.tilt_y = angle,
+                "OA" => extra.azimuth = angle,
+                "OE" => extra.elevation = angle,
                 "X" if x.is_none() => x = Some(count),
                 "Y" if y.is_none() => y = Some(count),
                 "F" if force.is_none() => {
@@ -52,6 +76,7 @@ impl Format {
             x: x.ok_or(InvalidInkml)?,
             y: y.ok_or(InvalidInkml)?,
             force,
+            ..extra
         })
     }
 
@@ -77,7 +102,27 @@ impl Format {
                 let pressure = self
                     .force
                     .map_or(0.5, |(i, lo, hi)| (v[i] - lo) / (hi - lo));
-                Sample::new(v[self.x], v[self.y], pressure)
+                let get =
+                    |ch: Option<(usize, f64)>| ch.map(|(i, k)| v[i] * k).filter(|x| x.is_finite());
+                let mut sample = Sample::new(v[self.x], v[self.y], pressure)?;
+                sample.ms = get(self.time);
+                // Axe y descendant. Le bec est perpendiculaire au manche projeté.
+                sample.angle = match (get(self.azimuth), get(self.elevation)) {
+                    (Some(a), None) => Some(a),
+                    (Some(a), Some(e)) if (0.0..90.0).contains(&e) => Some(a),
+                    _ => get(self.tilt_x).zip(get(self.tilt_y)).and_then(|(x, y)| {
+                        if x.abs() > 90. || y.abs() > 90. || (x == 0. && y == 0.) {
+                            return None;
+                        }
+                        Some(
+                            x.to_radians()
+                                .tan()
+                                .atan2(y.to_radians().tan())
+                                .to_degrees(),
+                        )
+                    }),
+                };
+                Ok(sample)
             })
             .collect()
     }
@@ -167,6 +212,7 @@ pub(super) fn read(xml: &str) -> Result<Vec<Vec<Sample>>, Error> {
         x: 0,
         y: 1,
         force: None,
+        ..Format::default()
     };
     let mut strokes = Vec::new();
     group(root, xy, &defs, &mut strokes, 0)?;

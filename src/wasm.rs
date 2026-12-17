@@ -1,34 +1,72 @@
 //! Façade WebAssembly. L’appelant garde le document InkML ou les points Cursive.
-use super::{Gesture, Pen, cursive};
+use super::{Effects, Flow, Gesture, Pen, Tines, cursive};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
-pub struct Nib(Pen);
+pub struct Nib(Pen, Effects);
 
 #[wasm_bindgen]
 impl Nib {
     pub fn broad(width: f64, thickness: f64, angle_deg: f64) -> Self {
-        Self(Pen::Broad {
-            width,
-            thickness,
-            angle_deg,
-        })
+        Self(
+            Pen::Broad {
+                width,
+                thickness,
+                angle_deg,
+            },
+            Effects::default(),
+        )
     }
 
     pub fn pointed(min_width: f64, max_width: f64) -> Self {
-        Self(Pen::Pointed {
-            min_width,
-            max_width,
-        })
+        Self(
+            Pen::Pointed {
+                min_width,
+                max_width,
+            },
+            Effects::default(),
+        )
     }
 
     pub fn brush(width: f64, taper: f64) -> Self {
-        Self(Pen::Brush { width, taper })
+        Self(Pen::Brush { width, taper }, Effects::default())
+    }
+
+    pub fn reset(&mut self) {
+        self.1 = Effects::default();
+    }
+
+    pub fn variable_angle(&mut self, active: bool) {
+        self.1.variable_angle = active;
+    }
+
+    pub fn tines(&mut self, up_ratio: f64, bias: f64, release_ms: f64) {
+        self.1.tines = Some(Tines {
+            up_ratio,
+            bias,
+            release_ms,
+        });
+    }
+
+    pub fn flow(&mut self, reference_speed: f64, reduction: f64) {
+        self.1.flow = Some(Flow {
+            reference_speed,
+            reduction,
+        });
+    }
+
+    pub fn drops(&mut self, start: f64, end: f64) {
+        self.1.start_drop = start;
+        self.1.end_drop = end;
+    }
+
+    pub fn smooth(&mut self, tolerance: f64) {
+        self.1.smooth = tolerance;
     }
 
     pub fn inkml(&self, xml: &str, size: u32) -> Result<String, String> {
         Gesture::Inkml(xml)
-            .draw(self.0)
+            .draw_with(self.0, self.1)
             .map(|d| d.svg(size))
             .map_err(|e| e.to_string())
     }

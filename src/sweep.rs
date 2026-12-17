@@ -1,6 +1,6 @@
 //! Balayage d’une empreinte convexe, puis union de tous les dépôts d’encre.
 
-use super::{Error, Pen, Sample};
+use super::{Effects, Error, Pen, Sample, physics::State, smooth};
 use i_overlay::{
     core::{
         fill_rule::FillRule,
@@ -14,12 +14,13 @@ use std::f64::consts::TAU;
 
 struct Nib {
     pen: Pen,
+    effects: Effects,
     offsets: Vec<Vec2>,
     scale: f64,
 }
 
 impl Nib {
-    fn new(pen: Pen) -> Result<Self, Error> {
+    fn new(pen: Pen, effects: Effects) -> Result<Self, Error> {
         let width = match pen {
             Pen::Broad {
                 width,
@@ -59,51 +60,90 @@ impl Nib {
         };
         Ok(Self {
             pen,
+            effects,
             offsets,
             scale,
         })
     }
 
-    fn stamp(&self, sample: Sample, fraction: f64) -> Result<Vec<IntPoint>, Error> {
+    fn grid(&self, at: Point) -> Result<IntPoint, Error> {
+        let p = at.to_vec2() * self.scale;
+        let grid = IntPoint::new(p.x.round() as i32, p.y.round() as i32);
+        if !p.is_finite() || !grid.is_in_safe_range() {
+            return Err(Error::OutOfRange);
+        }
+        Ok(grid)
+    }
+
+    fn stamp(&self, state: State, fraction: f64) -> Result<Vec<IntPoint>, Error> {
+        let sample = state.sample;
+        let mut tips = [Vec2::ZERO; 2];
         let radius = match self.pen {
             Pen::Broad { .. } => 1.0,
             Pen::Pointed {
                 min_width,
                 max_width,
-            } => (min_width + sample.pressure * (max_width - min_width)) / 2.0,
+            } => {
+                if let Some(tines) = self.effects.tines {
+                    // Les deux disques de contact bordent le pont d’encre.
+                    let half = state.spread * ((max_width - min_width) / 2.);
+                    tips = [half * (1. + tines.bias), half * (tines.bias - 1.)];
+                    min_width / 2.
+                } else {
+                    (min_width + sample.pressure * (max_width - min_width)) / 2.0
+                }
+            }
             Pen::Brush { width, taper } => {
                 let envelope = (fraction.min(1.0 - fraction) / taper).clamp(0.0, 1.0);
                 width * sample.pressure * envelope / 2.0
             }
         };
-        self.offsets
-            .iter()
-            .map(|offset| {
-                let p = (sample.at + *offset * radius).to_vec2() * self.scale;
-                let grid = IntPoint::new(p.x.round() as i32, p.y.round() as i32);
-                if !p.is_finite() || !grid.is_in_safe_range() {
-                    return Err(Error::OutOfRange);
-                }
-                Ok(grid)
-            })
-            .collect()
+        let (sin, cos) = state.rotation.to_radians().sin_cos();
+        let count = if self.effects.tines.is_some() { 2 } else { 1 };
+        let mut footprint = Vec::with_capacity(self.offsets.len() * count);
+        for &tip in &tips[..count] {
+            for &offset in &self.offsets {
+                let v = if state.rotation == 0. {
+                    offset
+                } else {
+                    Vec2::new(
+                        offset.x * cos - offset.y * sin,
+                        offset.x * sin + offset.y * cos,
+                    )
+                };
+                footprint.push(self.grid(sample.at + (v * radius + tip) * state.scale)?);
+            }
+        }
+        Ok(footprint)
     }
 
     fn stroke(&self, samples: &[Sample], union: &mut Overlay<i32>) -> Result<(), Error> {
+        let states = self.effects.states(self.pen, samples);
+        for (center, radius) in [
+            (samples[0].at, self.effects.start_drop),
+            (samples[samples.len() - 1].at, self.effects.end_drop),
+        ] {
+            if radius > 0. {
+                let circle = (0..48)
+                    .map(|i| self.grid(center + Vec2::from_angle(TAU * i as f64 / 48.) * radius))
+                    .collect::<Result<Vec<_>, _>>()?;
+                deposit(union, circle);
+            }
+        }
         let length: f64 = samples.windows(2).map(|w| w[0].at.distance(w[1].at)).sum();
         if !length.is_finite() {
             return Err(Error::OutOfRange);
         }
         if length == 0.0 {
             // Un point posé conserve l’empreinte de pression maximale.
-            let dot = samples
+            let dot = states
                 .iter()
-                .max_by(|a, b| a.pressure.total_cmp(&b.pressure))
+                .max_by(|a, b| a.sample.pressure.total_cmp(&b.sample.pressure))
                 .unwrap();
             deposit(union, self.stamp(*dot, 0.5)?);
             return Ok(());
         }
-        let mut previous = self.stamp(samples[0], 0.0)?;
+        let mut previous = self.stamp(states[0], 0.0)?;
         let mut advance = |sample, fraction| -> Result<(), Error> {
             let current = self.stamp(sample, fraction)?;
             // La somme de Minkowski segment + bec est l’enveloppe des deux empreintes.
@@ -114,14 +154,24 @@ impl Nib {
             Ok(())
         };
         let mut distance = 0.0;
-        for pair in samples.windows(2) {
+        for pair in states.windows(2) {
             let (a, b) = (pair[0], pair[1]);
-            let segment = a.at.distance(b.at);
+            let segment = a.sample.at.distance(b.sample.at);
             let end = distance + segment;
+            // Suivre le plus court arc du bec, y compris au passage de 180°.
+            let turns = (a.turn(b).abs() / 5.).ceil() as usize;
+            for step in 1..turns {
+                let t = step as f64 / turns as f64;
+                advance(a.lerp(b, t), (distance + t * segment) / length)?;
+            }
             if let Pen::Brush { taper, .. } = self.pen {
                 // Inclure les épaules même avec deux points. Quand la pression
                 // varie aussi, leur produit est quadratique dans les effilements.
-                let steps = if a.pressure == b.pressure { 1 } else { 8 };
+                let steps = if a.sample.pressure == b.sample.pressure {
+                    1
+                } else {
+                    8
+                };
                 let ramp = (1..=steps).map(|i| taper * i as f64 / steps as f64);
                 let mut last = distance;
                 for fraction in ramp.clone().chain(ramp.rev().map(|t| 1.0 - t)) {
@@ -129,13 +179,7 @@ impl Nib {
                     if last < at && at < end {
                         last = at;
                         let t = (at - distance) / segment;
-                        advance(
-                            Sample {
-                                at: a.at.lerp(b.at, t),
-                                pressure: a.pressure + t * (b.pressure - a.pressure),
-                            },
-                            fraction,
-                        )?;
+                        advance(a.lerp(b, t), fraction)?;
                     }
                 }
             }
@@ -176,8 +220,12 @@ fn deposit(union: &mut Overlay<i32>, mut points: Vec<IntPoint>) {
     }
 }
 
-pub(super) fn outline(strokes: &[Vec<Sample>], pen: Pen) -> Result<BezPath, Error> {
-    let nib = Nib::new(pen)?;
+pub(super) fn outline(
+    strokes: &[Vec<Sample>],
+    pen: Pen,
+    effects: Effects,
+) -> Result<BezPath, Error> {
+    let nib = Nib::new(pen, effects)?;
     // L’extraction OGC sépare les boucles et simplifie les arêtes colinéaires.
     let mut union = Overlay::new_custom(0, IntOverlayOptions::ogc(), Default::default());
     for stroke in strokes {
@@ -185,6 +233,17 @@ pub(super) fn outline(strokes: &[Vec<Sample>], pen: Pen) -> Result<BezPath, Erro
     }
     let shapes = union.overlay(OverlayRule::Subject, FillRule::NonZero);
     let point = |p: IntPoint| Point::new(p.x as f64 / nib.scale, p.y as f64 / nib.scale);
+    if shapes.is_empty() {
+        return Err(Error::NoArea);
+    }
+    if effects.smooth > 0. {
+        let rings: Vec<Vec<Point>> = shapes
+            .into_iter()
+            .flatten()
+            .map(|r| r.into_iter().map(point).collect())
+            .collect();
+        return Ok(smooth::round(&rings, effects.smooth));
+    }
     let mut path = BezPath::new();
     for ring in shapes.into_iter().flatten() {
         path.move_to(point(ring[0]));

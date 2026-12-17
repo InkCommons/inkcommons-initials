@@ -62,8 +62,8 @@ fn reference(name: &str) -> std::path::PathBuf {
 }
 
 #[test]
-fn trois_rendus_resvg() {
-    for (name, svg) in cases() {
+fn rendus_resvg() {
+    for (name, svg) in cases().into_iter().chain(effects()) {
         let expected = Pixmap::load_png(reference(name)).unwrap();
         let actual = render(&svg);
         assert_eq!(expected.width(), actual.width());
@@ -79,9 +79,92 @@ fn trois_rendus_resvg() {
 }
 
 #[test]
-#[ignore = "Écriture explicite des trois références, uniquement après revue"]
+#[ignore = "Écriture explicite des références, uniquement après revue"]
 fn regenerer() {
-    for (name, svg) in cases() {
+    for (name, svg) in cases().into_iter().chain(effects()) {
         render(&svg).save_png(reference(name)).unwrap();
     }
+}
+
+fn effects() -> [(&'static str, String); 5] {
+    use inkcommons_initials::{Effects, Flow, Tines};
+    let broad = Pen::Broad {
+        width: 14.,
+        thickness: 2.,
+        angle_deg: 30.,
+    };
+    let point = Pen::Pointed {
+        min_width: 1.6,
+        max_width: 14.,
+    };
+    let xml = r#"<ink xmlns="http://www.w3.org/2003/InkML"><traceFormat>
+        <channel name="X"/><channel name="Y"/><channel name="F"/><channel name="T"/>
+        <channel name="OA"/><channel name="OE"/></traceFormat>
+        <trace>5 50 0.6 0 15 50, 20 5 0.7 240 30 55, 32 40 1 270 70 60,
+        38 55 0.1 290 80 65, 50 15 0.7 470 45 60, 65 55 0.6 620 0 40</trace></ink>"#;
+    let case = |pen, fx| {
+        let d = Gesture::Inkml(xml).draw_with(pen, fx).unwrap();
+        assert_ne!(d.outline, Gesture::Inkml(xml).draw(pen).unwrap().outline);
+        d.svg(160)
+    };
+    [
+        (
+            "angle",
+            case(
+                broad,
+                Effects {
+                    variable_angle: true,
+                    ..Default::default()
+                },
+            ),
+        ),
+        (
+            "becs",
+            case(
+                point,
+                Effects {
+                    tines: Some(Tines {
+                        up_ratio: 0.18,
+                        bias: 0.35,
+                        release_ms: 32.,
+                    }),
+                    ..Default::default()
+                },
+            ),
+        ),
+        (
+            "debit",
+            case(
+                point,
+                Effects {
+                    flow: Some(Flow {
+                        reference_speed: 300.,
+                        reduction: 0.8,
+                    }),
+                    ..Default::default()
+                },
+            ),
+        ),
+        (
+            "gouttes",
+            case(
+                point,
+                Effects {
+                    start_drop: 5.5,
+                    end_drop: 6.,
+                    ..Default::default()
+                },
+            ),
+        ),
+        (
+            "bezier",
+            case(
+                broad,
+                Effects {
+                    smooth: 3.,
+                    ..Default::default()
+                },
+            ),
+        ),
+    ]
 }
