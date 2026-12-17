@@ -2,6 +2,19 @@
 
 Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli et conserve le geste source. [Licence MIT](LICENSE).
 
+## Composer une lettrine
+
+[![B lombard sur fond azur](examples/B-azur.png)](examples/B-azur.svg)
+
+Le [SVG éditable](examples/B-azur.svg) possède six calques. Garder [le geste InkML](examples/B-azur.inkml) à côté, sous le même nom de base. L’[exemple Rust](examples/lettrine.rs) prend une capitale de A à Z et une palette parmi `vermillon`, `azur`, `vert-de-gris` et `or`.
+
+```sh
+cargo run --locked --example lettrine -- B azur
+cargo run --locked --example reassocier -- examples/B-azur.svg target/lettrines/*.inkml
+```
+
+La première commande écrit le SVG, son compagnon et un aperçu PNG dans `target/lettrines/`. La seconde recherche une empreinte identique sans modifier les fichiers. Voir [la procédure de réassociation et le lien entre traces et groupes](docs/decision-svg.md). Dans Inkscape, sélectionner ensemble **Lettre** et **Contreformes** pour les déplacer.
+
 ## Rejouer les 26 lombardes
 
 Ouvrir [demo/index.html](demo/index.html) directement dans un navigateur. La page fonctionne hors ligne, sans serveur. Choisir une lettre dans la grille ou au clavier, puis changer de plume ou de vitesse. Le point rouge disparaît pendant les levés. Les flèches changent de lettre et la lecture suivie avance jusqu’au Z. Chaque lettre propose le téléchargement de son geste InkML et du SVG obtenu avec la plume sélectionnée.
@@ -41,6 +54,8 @@ Le [programme Rust](examples/o.rs) part de la main `eduscol-2013-a` de Cursive, 
 - `Gesture::Cursive(&points)` accepte les `PenPoint` de `inkcommons_initials::cursive::layout_french_hand`. Un point avec `pen_down == 0` ouvre un trait.
 - `Gesture::Inkml(xml)` lit les traces explicites de Cursive et Core. Les canaux X et Y sont requis. Une pression F absente vaut 0,5 pour le calcul. Les données originales, y compris les temps et les annotations, restent dans `Drawing::source`.
 - `gesture.draw(pen)?` renvoie un dessin qui emprunte sa source. `drawing.svg_path()` fournit un chemin composé fermé et `drawing.svg(256)` un document carré de 256 pixels de côté. Enregistrer la source à côté du SVG pour conserver les gestes après fermeture.
+- `gesture.draw_with(pen, effects)?` applique les [réglages facultatifs de la plume](docs/reports/phase-1b.md). Ils sont tous désactivés dans `Effects::default()`.
+- `initial::Initial::new(master, xml, pen, effects)?` prépare la lettrine. Enregistrer `initial.svg(initial::Palette::Azur)` et `initial.companion()` dans deux fichiers de même nom de base.
 
 Les largeurs sont exprimées dans les unités du geste. L’axe y descend. L’angle positif du bec monte depuis l’horizontale vers la droite. `Pen::Broad` prend une largeur, une épaisseur et un angle en degrés. `Pen::Pointed` interpole les diamètres minimal et maximal selon la pression. `Pen::Brush` multiplie la largeur par la pression et effile chaque extrémité sur une fraction de la longueur du trait, comprise dans ]0, 0,5].
 
@@ -58,11 +73,15 @@ Après initialisation, `cursive_inkml("O", "eduscol-2013-a", 7n)` produit la sou
 
 Pour le A lombard, passer le texte JSON du maître à `ductus_inkml(json, "A", "principale")`. Dans le repère de cet alphabet, la planche utilise `Nib.pointed(1.4, 18)`.
 
+Sur cette plume, `initial("ductus-v1/lombardes/A/principale", xml, "azur")` produit le SVG composite. Enregistrer la chaîne `xml` en UTF-8 telle quelle. La fonction `matches_companion(svg, master, xml)` vérifie la clé et l’empreinte.
+
 Les tests comparent les pixels produits par resvg aux PNG versionnés. La commande explicite `cargo test --locked --test rendus -- --ignored` remplace ces références. Examiner les différences avant de valider un changement.
 
 ## Documentation
 
-- [Rapport de phase 2 et options pour le SVG composite](docs/reports/phase-2.md)
+- [Rapport de phase 3](docs/reports/phase-3.md) et [décision SVG](docs/decision-svg.md)
+- [Rapport de phase 1b et paramètres physiques](docs/reports/phase-1b.md)
+- [Rapport de phase 2 et comparaison des structures SVG](docs/reports/phase-2.md)
 - [Rapport de phase 1](docs/reports/phase-1.md) et [choix du format de ductus](docs/decision-ductus.md)
 - [Stratégie retenue](docs/decision-strategie.md) et [décision de licence](docs/licence-proposee.md)
 - [Sources](docs/sources.md) et [revue des dépendances](docs/dependances.md)
