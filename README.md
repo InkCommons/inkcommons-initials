@@ -2,7 +2,7 @@
 
 Étude d’un module de lettrines SVG éditables qui conserve le geste d’écriture, y compris les levés de plume et les reprises. Le cœur envisagé est en Rust, compatible WebAssembly.
 
-**Phase 0 uniquement.** Aucun moteur à installer. La [décision de stratégie](docs/decision-strategie.md) et la [proposition de licence MIT](docs/licence-proposee.md) attendent la validation du mainteneur.
+Le mainteneur a retenu [le module autonome](docs/decision-strategie.md) et adopté la [licence MIT](LICENSE) le 18 décembre 2026.
 
 - [État des lieux et architecture](docs/etat-des-lieux.md)
 - [Sources et licences](docs/sources.md)

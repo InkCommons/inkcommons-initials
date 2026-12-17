@@ -1,6 +1,6 @@
 # Décision à soumettre au mainteneur
 
-**En attente de validation.** Je recommande **A**, avec un port limité à la géométrie utile. La décision porte sur le projet qui produira le SVG éditable et qui en assurera la maintenance. Aucun développement n’est engagé.
+**Décision du mainteneur du 18 décembre 2026.** L’option A est retenue. InkCommons Initials produira le SVG éditable dans un module Rust autonome. Le port du décor reste limité à la géométrie utile.
 
 ## Même objectif pour les deux options
 
@@ -58,10 +58,10 @@ Deux autres choix restent réversibles pendant cette étude. Ils devront être s
 | Source du ductus | InkML par exemple de lettre. Il préserve les échantillons et s’échange directement. Retoucher les courbes maîtresses est difficile. | Modèle paramétrique de traits ordonnés compatible avec Cursive, avec export InkML. Il facilite les variantes mais requiert une spécification et un contrôle de l’échantillonnage. |
 | SVG éditable | Groupes SVG standards et InkML associé. L’édition externe est naturelle, mais Core manipule les groupes importés en bloc. | Dessin Core enrichi de ses métadonnées et d’une représentation visible. Core retrouve ses formes, mais les éditeurs tiers peuvent laisser les métadonnées périmées. |
 
-## Validation attendue
+## Validation du 18 décembre 2026
 
-- [ ] Choisir **A** ou **B** et confirmer le périmètre du premier rendu vectoriel.
-- [ ] Valider ou modifier la [proposition MIT](licence-proposee.md) et identifier le titulaire des droits.
-- [ ] Autoriser séparément le démarrage de la phase 1.
+- [x] Retenir **A**, module Rust autonome. Le premier rendu couvre la lettre seule.
+- [x] Adopter la [licence MIT](licence-proposee.md), copyright 2026 Sébastien Celles.
+- [x] Autoriser la phase 1, consacrée au modèle de plume.
 
 Aucun de ces choix ne vaut autorisation de publier, de contacter un projet ou de modifier un dépôt tiers.
