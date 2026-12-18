@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubricelle, lettrines en COLRv1</title>
+<style>
+/* La police couleur si le navigateur annonce COLRv1, sinon les contours. */
+@font-face {
+  font-family: "Rubricelle";
+  src: url("../polices/Rubricelle.ttf") format("truetype") tech(color-COLRv1),
+       url("../polices/RubricelleMono.ttf") format("truetype");
+}
+/* Repli monochrome explicite, pour comparaison. */
+@font-face {
+  font-family: "Rubricelle Mono";
+  src: url("../polices/RubricelleMono.ttf") format("truetype");
+}
+body { font: 18px/1.5 Georgia, serif; max-width: 42em; margin: 2em auto; padding: 0 1em; color: #222; background: #fbf8f1; }
+h1 { font-size: 1.4em; font-weight: normal; }
+h2 { font-size: 1.05em; font-weight: normal; margin-top: 2em; color: #555; }
+p.lettrine::first-letter {
+  font-family: "Rubricelle";
+  float: left;
+  font-size: 4.5em;   /* trois lignes de texte */
+  line-height: 1;
+  margin: 0.06em 0.12em 0 0;
+}
+p.mono::first-letter { font-family: "Rubricelle Mono"; color: #153b6a; }
+.alphabet { font: 48px/1 "Rubricelle"; letter-spacing: 4px; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>Rubricelle, lettrines InkCommons</h1>
+
+<p class="lettrine">Bien avant l’imprimerie, le rubricateur traçait à l’encre de couleur la première lettre de chaque chapitre. La capitale ouvrait le texte, guidait l’œil et rythmait la page. Ici, la première lettre du paragraphe est un caractère ordinaire. Le sélecteur CSS <code>::first-letter</code> lui applique la police couleur, sans image ni script.</p>
+
+<p class="lettrine">Ornements, cadre, contreformes et dorure viennent du SVG de chaque capitale. Le texte reste sélectionnable et indexable. Un navigateur sans COLRv1 charge la police de contours déclarée en second dans la règle <code>@font-face</code>.</p>
+
+<h2>Repli monochrome, forcé pour comparaison</h2>
+<p class="lettrine mono">Quand la couleur n’est pas prise en charge, chaque capitale garde son cadre et sa lettre. La couleur suit alors la propriété CSS <code>color</code>, comme pour un caractère ordinaire.</p>
+
+<h2>Les 26 capitales</h2>
+<p class="alphabet">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+</body>
+</html>

@@ -1,0 +1,34 @@
+% Exemple d’intégration des lettrines InkCommons avec le paquet lettrine.
+% Les images sont les PDF exportés depuis les SVG fournis. L’or y reste une
+% couleur d’accompagnement nommée « Or ».
+\documentclass[11pt,a5paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{lettrine}
+\graphicspath{{../../examples/}}
+% Hauteur réglée sur trois lignes, petite marge à droite de l’image.
+\setlength{\DefaultFindent}{0.4em}
+\setlength{\DefaultNindent}{0pt}
+\setcounter{DefaultLines}{3}
+\pagestyle{empty}
+\setlength{\parskip}{0.6\baselineskip}
+
+\begin{document}
+
+\lettrine[image=true]{B-azur-42}{ien avant l’imprimerie}, le rubricateur traçait
+à l’encre de couleur la première lettre de chaque chapitre. La capitale ouvrait
+le texte, guidait l’œil et rythmait la page. Ici, la lettrine est le PDF exporté
+depuis le SVG du B orné. Le paquet \texttt{lettrine} la place sur trois lignes
+et décale le texte qui l’entoure. Le reste du paragraphe se compose normalement,
+avec la césure et la justification de \LaTeX.
+
+\lettrine[image=true]{O-volute}{rnements} du O. La volute manuscrite, le cadre et les
+contreformes viennent du même fichier SVG. La volute dorée est imprimée sur la
+plaque de l’or. Les autres couleurs restent en RVB. La capitale n’existe que
+dans l’image. Le texte extrait du PDF commence donc par « rnements ». Pour une
+version accessible, ajouter la lettre en texte alternatif ou utiliser la police
+couleur dans un moteur qui la prend en charge.
+
+\end{document}

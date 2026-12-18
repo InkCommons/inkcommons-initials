@@ -65,6 +65,21 @@ fn b_entrelacs_dorure_sans_brin_ivoire_ni_vermillon() {
     let bytes = pdf::write(&scene, &[GOLD]);
     assert!(bytes.windows(15).any(|w| w == b"/Separation /Or"));
     assert_eq!(gold_ops(&bytes), gold);
+    // Les six calques SVG deviennent six calques PDF, dans le même ordre.
+    let ocgs = bytes.windows(10).filter(|w| w == b"/Type /OCG").count();
+    assert_eq!(ocgs, 6);
+    let text = String::from_utf8_lossy(&bytes);
+    let mut at = 0;
+    for label in [
+        "(Fond)",
+        "(Cadre)",
+        "(Contreformes)",
+        "(Lettre)",
+        "(Ornements)",
+        "(Dorure)",
+    ] {
+        at += text[at..].find(label).expect(label);
+    }
 }
 
 #[test]

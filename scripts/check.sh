@@ -51,6 +51,8 @@ cargo run --locked --example police
 for font in Rubricelle RubricelleMono; do
     cmp "target/police/$font.ttf" "integrations/polices/$font.ttf"
 done
+cargo run --locked --example odt
+cmp target/integrations/odt/lettrines.odt integrations/odt/lettrines.odt
 
 # Une nouvelle dépendance ou version demande une revue avant ajout à la liste.
 # On inclut les scripts de construction et les macros, en excluant les tests.
