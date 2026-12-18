@@ -1,4 +1,8 @@
-# Dépendances de la phase 1
+# Dépendances
+
+La revue initiale porte sur la phase 1. Les sections suivantes ajoutent les phases 2 à 6.
+
+## Phase 1
 
 Revue du 18 décembre 2026. La sélection porte sur les versions de [Cargo.lock](../Cargo.lock). Les API utilisées ont été vérifiées dans la documentation et les sources de ces versions. Les licences déclarées ont été relevées pour tout le graphe, tests compris.
 
@@ -88,4 +92,4 @@ Tous les paquets ajoutés sont écrits en Rust, sans script de construction. Qua
 
 Les licences Zlib et [Unicode-3.0](https://spdx.org/licenses/Unicode-3.0.html) sont permissives et autorisent l’usage commercial, avec conservation de la notice lors d’une redistribution du code source. La police produite ne contient aucun code de ces paquets.
 
-`ttf-parser`, `skrifa` et `font-types` seul servent à lire. `fonttools` est en Python. Ils ne conviennent donc pas pour écrire le fichier depuis la bibliothèque.
+Les autres choix ne conviennent pas pour écrire le fichier depuis la bibliothèque. `ttf-parser` et `skrifa` servent à lire. `fonttools` est écrit en Python.

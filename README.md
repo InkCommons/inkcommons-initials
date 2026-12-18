@@ -1,6 +1,32 @@
 # InkCommons Initials
 
-Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli et conserve le geste source. [Licence MIT](LICENSE).
+Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli et conserve le geste source. Il exporte les lettrines en PDF avec l’or en ton direct et en police couleur COLRv1. [Licence MIT](LICENSE).
+
+## Exporter en PDF et en police couleur
+
+[![Lettrines Rubricelle dans une page HTML](integrations/html/rendu.png)](integrations/html/index.html)
+
+Le SVG fourni fait foi pour le dessin. Une retouche dans le [sous-ensemble SVG accepté](docs/spec/svg-exports.md) passe dans les deux exports. Hors de ce périmètre, l’export s’arrête et indique le fichier, la ligne et la propriété en cause.
+
+```sh
+cargo run --locked --example exporter -- pdf examples/B-azur-42.svg target/B.pdf
+cargo run --locked --example police
+```
+
+La première commande écrit un PDF vectoriel avec ses six calques. Les formes de couleur `#edbd57` sont imprimées sur une plaque de ton direct nommée `Or`. Le calque ne compte pas. Ainsi le brin ivoire du calque Dorure reste hors de la plaque. Sans argument, `exporter` régénère les PDF de référence dans `target/exports/`.
+
+La seconde commande écrit les 26 lombardes azur de graine 42 en SVG, les relit, puis construit [Rubricelle.ttf](integrations/polices/Rubricelle.ttf) en COLRv1 et [RubricelleMono.ttf](integrations/polices/RubricelleMono.ttf) en contours seuls. Pour un lot retouché, passer le dossier qui contient `A.svg` à `Z.svg`. En CSS, appliquer la police à `::first-letter`.
+
+```css
+@font-face {
+  font-family: "Rubricelle";
+  src: url("Rubricelle.ttf") format("truetype") tech(color-COLRv1),
+       url("RubricelleMono.ttf") format("truetype");
+}
+p::first-letter { font-family: "Rubricelle"; float: left; font-size: 4.5em; line-height: 1; }
+```
+
+Les [exemples LaTeX, HTML et LibreOffice](integrations/README.md) se compilent et se comparent à leurs rendus de référence avec `./scripts/integrations.sh`. Un outil absent est pris dans nixpkgs avec `nix shell`. En Rust, `scene::Scene::parse(svg)?` lit le dessin, `pdf::write(&scene, &[scene::GOLD])` produit le PDF et `font::build(&lettres, font::RUBRICELLE)?` les deux polices.
 
 ## Régulariser un ornement à main levée
 
@@ -105,7 +131,7 @@ Les largeurs sont exprimées dans les unités du geste. L’axe y descend. L’a
 
 ## Contrôles et WebAssembly
 
-[Rust 1.98.1](rust-toolchain.toml) et [Cargo.lock](Cargo.lock) fixent l’environnement. Le premier lancement peut télécharger les outils et dépendances, dont la révision Git de Cursive. Une fois le cache rempli, `CARGO_NET_OFFLINE=true ./scripts/check.sh` suffit. Le script contrôle le format, Clippy, les tests, le graphe audité et la compilation optimisée pour `wasm32-unknown-unknown`.
+[Rust 1.98.1](rust-toolchain.toml) et [Cargo.lock](Cargo.lock) fixent l’environnement. Le premier lancement peut télécharger les outils et dépendances, dont la révision Git de Cursive. Une fois le cache rempli, `CARGO_NET_OFFLINE=true ./scripts/check.sh` suffit. Le script contrôle le format, Clippy, les tests, les exports versionnés, le graphe audité et la compilation optimisée pour `wasm32-unknown-unknown`.
 
 Pour obtenir les liaisons JavaScript, utiliser le programme `wasm-bindgen` 0.2.130 après la compilation.
 
@@ -126,6 +152,7 @@ Les tests comparent les pixels produits par resvg aux PNG versionnés. La comman
 
 ## Documentation
 
+- [Rapport de phase 6, exports et intégrations](docs/reports/phase-6.md) et [sous-ensemble SVG accepté](docs/spec/svg-exports.md)
 - [Choix du dessin à exporter, option 1 retenue](docs/decision-exports.md)
 - [Rapport de phase 5 et limites de la régularisation](docs/reports/phase-5.md)
 - [Rapport de phase 4 et méthode de génération des ornements](docs/reports/phase-4.md)

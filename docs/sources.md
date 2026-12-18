@@ -99,3 +99,9 @@ Le générateur reprend les canaux X, Y, T et F. Il ajoute en mémoire une élé
 ## Comparaison des dessins avant export
 
 **Deux couleurs pour la volute du O**, InkCommons Initials, 18 décembre 2026, [licence MIT](../LICENSE). La [comparaison](volutes.png) juxtapose deux rendus resvg du [O à volute](../examples/O-volute.svg) décrit en phase 5. Seule la [couleur du décor manuscrit](decision-exports.md#reproduire-le-contrôle-local) change sur la copie de droite.
+
+## Phase 6, exports et intégrations
+
+Aucun actif externe n’entre dans les exports. Les PDF et les polices sont calculés à partir des SVG du module. Le nom de police Rubricelle a été recherché sur le web le 18 décembre 2026. Aucune police de ce nom n’a été trouvée. Les noms proches relevés, comme Rubicela, Rubric et Rubrical, désignent d’autres polices.
+
+Les outils externes servent seulement aux exemples et aux contrôles. Versions utilisées : pdfTeX de TeX Live 2022 avec le paquet `lettrine`, TeX Live 2025 de nixpkgs, Chromium 159, LibreOffice 26.8, Poppler et Ghostscript. Aucun de ces outils n’est distribué avec le module.
