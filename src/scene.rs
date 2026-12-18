@@ -402,7 +402,7 @@ impl<'a, 'i> Reader<'a, 'i> {
                         length(child, "cy", Some(0.))?,
                     );
                     let r = length(child, "r", None)?;
-                    let path = kurbo::Circle::new(c, r).to_path(0.001);
+                    let path = circle(c.0, c.1, r);
                     out.push(shape(child, s, path, false));
                 }
                 _ => return Err(refuse(child, None, None, "élément hors du sous-ensemble")),
@@ -562,6 +562,34 @@ fn color(raw: &str) -> Option<Rgb> {
     Some([byte(0)?, byte(2)?, byte(4)?])
 }
 
+/// Quatre arcs cubiques, sans fonction trigonométrique, pour des octets stables.
+fn circle(cx: f64, cy: f64, r: f64) -> BezPath {
+    const K: f64 = 0.552_284_749_830_793_4;
+    let k = K * r;
+    let mut p = BezPath::new();
+    p.move_to((cx + r, cy));
+    p.curve_to((cx + r, cy + k), (cx + k, cy + r), (cx, cy + r));
+    p.curve_to((cx - k, cy + r), (cx - r, cy + k), (cx - r, cy));
+    p.curve_to((cx - r, cy - k), (cx - k, cy - r), (cx, cy - r));
+    p.curve_to((cx + k, cy - r), (cx + r, cy - k), (cx + r, cy));
+    p.close_path();
+    p
+}
+
+/// Les angles droits restent exacts, quel que soit le profil de compilation.
+fn rotation(degrees: f64) -> Affine {
+    let snap = |v: f64| {
+        if (v - v.round()).abs() < 1e-12 {
+            v.round()
+        } else {
+            v
+        }
+    };
+    let (s, c) = degrees.to_radians().sin_cos();
+    let (s, c) = (snap(s), snap(c));
+    Affine::new([c, s, -s, c, 0., 0.])
+}
+
 /// Suite de `translate`, `scale` et `rotate`, composée de gauche à droite.
 fn transform(raw: &str) -> Option<Affine> {
     let mut out = Affine::IDENTITY;
@@ -576,9 +604,9 @@ fn transform(raw: &str) -> Option<Affine> {
             ("translate", [x, y]) => Affine::translate((*x, *y)),
             ("scale", [s]) => Affine::scale(*s),
             ("scale", [x, y]) => Affine::scale_non_uniform(*x, *y),
-            ("rotate", [a]) => Affine::rotate(a.to_radians()),
+            ("rotate", [a]) => rotation(*a),
             ("rotate", [a, x, y]) => {
-                Affine::rotate_about(a.to_radians(), kurbo::Point::new(*x, *y))
+                Affine::translate((*x, *y)) * rotation(*a) * Affine::translate((-*x, -*y))
             }
             _ => return None,
         };

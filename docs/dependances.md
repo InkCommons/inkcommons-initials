@@ -70,3 +70,22 @@ L’export PDF utilise [pdf-writer 0.16.0](https://docs.rs/pdf-writer/0.16.0/pdf
 | itoa 1.0.19, memchr 2.8.4 | MIT OR Apache-2.0, Unlicense OR MIT | Déjà présents dans le graphe WebAssembly. |
 
 Aucun de ces paquets ne contient de script de construction ni de code C. La fonctionnalité `positions` de roxmltree, déjà présente, est activée pour indiquer la ligne fautive d’un SVG refusé.
+
+## Phase 6, police COLRv1, 18 décembre 2026
+
+La police est écrite avec [write-fonts 0.56.0](https://docs.rs/write-fonts/0.56.0/write_fonts/) du projet fontations, `MIT OR Apache-2.0`. Ce paquet fournit les tables [COLR](https://docs.rs/write-fonts/0.56.0/write_fonts/tables/colr/index.html) version 1, CPAL, `glyf` et les tables d’en-tête, et calcule les sommes de contrôle. Il utilise déjà kurbo 0.13, comme le module. [read-fonts 0.47.0](https://docs.rs/read-fonts/0.47.0/read_fonts/) arrive avec lui. Les tests l’utilisent aussi directement pour relire les polices produites. read-fonts seul ne sait pas écrire de police. Les découpes et les règles de remplissage sont résolues avec i_overlay, déjà présent.
+
+Tous les paquets ajoutés sont écrits en Rust, sans script de construction. Quatre d’entre eux sont des macros de compilation.
+
+| Paquet ajouté au graphe WebAssembly | Licence déclarée |
+|---|---|
+| [write-fonts 0.56.0](https://docs.rs/crate/write-fonts/0.56.0/source/Cargo.toml), [read-fonts 0.47.0](https://docs.rs/crate/read-fonts/0.47.0/source/Cargo.toml), [font-types 0.12.7](https://docs.rs/crate/font-types/0.12.7/source/Cargo.toml) | MIT OR Apache-2.0 |
+| [indexmap 2.15.0](https://docs.rs/crate/indexmap/2.15.0/source/Cargo.toml), [equivalent 1.0.3](https://docs.rs/crate/equivalent/1.0.3/source/Cargo.toml), [hashbrown 0.17.2](https://docs.rs/crate/hashbrown/0.17.2/source/Cargo.toml), [log 0.4.35](https://docs.rs/crate/log/0.4.35/source/Cargo.toml), [once_cell 1.21.4](https://docs.rs/crate/once_cell/1.21.4/source/Cargo.toml), [stable_deref_trait 1.2.1](https://docs.rs/crate/stable_deref_trait/1.2.1/source/Cargo.toml) | MIT OR Apache-2.0 |
+| [bytemuck 1.25.2](https://docs.rs/crate/bytemuck/1.25.2/source/Cargo.toml), [bytemuck_derive 1.12.1](https://docs.rs/crate/bytemuck_derive/1.12.1/source/Cargo.toml) (macro) | Zlib OR Apache-2.0 OR MIT |
+| [foldhash 0.2.0](https://docs.rs/crate/foldhash/0.2.0/source/Cargo.toml) | Zlib |
+| [yoke 0.8.4](https://docs.rs/crate/yoke/0.8.4/source/Cargo.toml), [yoke-derive 0.8.4](https://docs.rs/crate/yoke-derive/0.8.4/source/Cargo.toml) (macro), [zerofrom 0.1.8](https://docs.rs/crate/zerofrom/0.1.8/source/Cargo.toml), [zerofrom-derive 0.1.8](https://docs.rs/crate/zerofrom-derive/0.1.8/source/Cargo.toml) (macro) | Unicode-3.0 |
+| [synstructure 0.14.0](https://docs.rs/crate/synstructure/0.14.0/source/Cargo.toml) (macro) | MIT |
+
+Les licences Zlib et [Unicode-3.0](https://spdx.org/licenses/Unicode-3.0.html) sont permissives et autorisent l’usage commercial, avec conservation de la notice lors d’une redistribution du code source. La police produite ne contient aucun code de ces paquets.
+
+`ttf-parser`, `skrifa` et `font-types` seul servent à lire. `fonttools` est en Python. Ils ne conviennent donc pas pour écrire le fichier depuis la bibliothèque.

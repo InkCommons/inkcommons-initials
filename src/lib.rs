@@ -2,6 +2,7 @@
 //! Le dessin emprunte sa source intacte. Seule sa projection géométrique est fusionnée.
 
 pub mod ductus;
+pub mod font;
 pub mod initial;
 mod inkml;
 pub mod ornament;

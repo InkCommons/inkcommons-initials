@@ -47,6 +47,10 @@ fi
 for svg in examples/O-volute.svg target/exports/O-volute-vert.svg; do
     cargo run --locked --example reassocier -- "$svg" examples/O-volute.inkml
 done
+cargo run --locked --example police
+for font in Rubricelle RubricelleMono; do
+    cmp "target/police/$font.ttf" "integrations/polices/$font.ttf"
+done
 
 # Une nouvelle dépendance ou version demande une revue avant ajout à la liste.
 # On inclut les scripts de construction et les macros, en excluant les tests.
