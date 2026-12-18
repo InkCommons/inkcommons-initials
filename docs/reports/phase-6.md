@@ -12,7 +12,7 @@ Le SVG reste la sortie de la phase 3, avec six calques. Aucun code de compositio
 
 ## Sous-ensemble SVG accepté
 
-La [spécification du sous-ensemble](../spec/svg-exports.md) liste les éléments, attributs et valeurs acceptés. C’est exactement ce que le module écrit. Le [lecteur Rust](../../src/scene.rs) aplatit le dessin en formes remplies, avec leur couleur, leur règle de remplissage et leurs découpes. Toute autre propriété arrête l’export. Le message donne le fichier, la ligne, l’élément et la propriété.
+La [spécification du sous-ensemble](../spec/svg-exports.md) liste les éléments, attributs et valeurs acceptés. C’est exactement ce que le module écrit. Le [lecteur Rust](../../src/scene.rs) aplatit le dessin en formes remplies, avec leur couleur, leur règle de remplissage et leurs découpes. Un attribut `style` limité à `fill`, `fill-rule` et `clip-rule` est aussi accepté. Toute autre propriété arrête l’export. Le message donne le fichier, la ligne, l’élément et la propriété.
 
 ```text
 examples/O-volute.svg : ligne 4, <rect>, propriété stroke = "red" : propriété hors du sous-ensemble
@@ -69,15 +69,15 @@ LaTeX a été compilé avec la TeX Live 2022 locale. Chromium et LibreOffice vie
 
 ## Tests et contrôles
 
-- `CARGO_NET_OFFLINE=true ./scripts/check.sh` passe. **54 tests réussis**, dont 6 pour le PDF et 3 pour la police. Deux remplacements volontaires de références restent ignorés. Formatage, Clippy, graphe WebAssembly audité et compilation `wasm32-unknown-unknown` vérifiés.
+- `CARGO_NET_OFFLINE=true ./scripts/check.sh` passe. **58 tests réussis**, dont 10 pour le PDF et 3 pour la police. Deux remplacements volontaires de références restent ignorés. Formatage, Clippy, graphe WebAssembly audité et compilation `wasm32-unknown-unknown` vérifiés.
 - Le script régénère les deux PDF, la copie verte, les deux polices et le document ODT. Il les compare octet par octet aux fichiers versionnés. Il vérifie que les deux PDF de la comparaison diffèrent et que les deux SVG retrouvent le compagnon du O.
-- Les [tests PDF](../../tests/exports_pdf.rs) comptent les formes dorées des deux spécimens, vérifient les couleurs du calque Dorure du B, les six calques PDF, la distinction des deux dessins, la provenance et les octets du compagnon. Ils contrôlent aussi cinq retouches hors périmètre et la ligne signalée.
+- Les [tests PDF](../../tests/exports_pdf.rs) comptent les formes dorées des deux spécimens, vérifient les couleurs du calque Dorure du B, les six calques PDF, la distinction des deux dessins, la provenance et les octets du compagnon. Ils contrôlent aussi cinq retouches hors périmètre et la ligne signalée. Quatre autres tests couvrent `style` : recoloration de la volute, priorité sur `fill` dans les deux sens, `clip-rule` sur une découpe et sept refus. La volute recolorée par `style` donne un PDF identique, octet par octet, à la copie recolorée par `fill`.
 - Les [tests de police](../../tests/police.rs) relisent les fichiers avec read-fonts. Ils parcourent le graphe COLRv1, comparent les couleurs de palette à celles du SVG et contrôlent le repli, les noms et la reproductibilité.
 - `./scripts/integrations.sh` compile les trois exemples et compare les rendus.
 
 ## Limites
 
-- Le sous-ensemble refuse l’attribut `style`, qu’Inkscape écrit souvent lors d’une retouche de couleur. Il faut reporter la couleur dans `fill`.
+- `style` n’accepte que la couleur et les règles de remplissage. Inkscape y ajoute parfois d’autres propriétés, comme `stroke:none`, qu’il faut alors retirer.
 - Une forme est dorée par sa couleur exacte. Une forme qui doit paraître dorée sans l’être doit utiliser une autre teinte. Dans la palette `or`, la lettre est en `#edbd57` et serait donc dorée.
 - Les couleurs ordinaires restent en RVB, sans profil ni conversion CMJN. La conversion revient à l’imprimeur. Le PDF ne déclare ni surimpression ni grossi pour la plaque Or.
 - La police ne transporte pas le ton direct. L’or y est une couleur de palette. Les contours ne portent aucune instruction de rendu pour les petites tailles.
@@ -85,9 +85,9 @@ LaTeX a été compilé avec la TeX Live 2022 locale. Chromium et LibreOffice vie
 - LibreOffice 26.8 dessine les contours de repli dans son export PDF. La couleur dans Writer passe par l’image SVG. Dans LaTeX, la capitale n’existe que dans l’image.
 - Les rendus de référence dépendent des versions d’outils citées. La comparaison tolère 2 % de pixels très différents.
 
-## Décisions ouvertes
+## Décisions du mainteneur
 
 1. **Licence des polices produites. Tranchée le 18 décembre 2026.** Les deux polices sont sous [SIL OFL 1.1](../../LICENSES/OFL-1.1.txt), sans nom de police réservé. Le code reste sous MIT. La table `name` porte le copyright « Copyright (c) Sébastien Celles 2026 » (identifiant 0), la formule de licence recommandée par SIL (13) et l’adresse https://openfontlicense.org (14). Le [FONTLOG](../../integrations/polices/FONTLOG.txt) accompagne les polices. La [répartition des licences](../licence-proposee.md#polices-produites) est détaillée à part. Le texte de la licence vient de [openfontlicense.org](https://openfontlicense.org/documents/OFL.txt). Seul l’en-tête du modèle a été rempli, sans ligne Reserved Font Name. Les polices, le document ODT qui les intègre et les références ont été régénérés.
-2. **Attribut `style`.** Accepter `style` quand il ne contient que `fill`, `fill-rule` ou `clip-rule` faciliterait les retouches dans Inkscape. La règle resterait stricte pour toute autre déclaration.
+2. **Attribut `style`. Tranché le 18 décembre 2026.** `style` est accepté s’il ne contient que `fill`, `fill-rule` et `clip-rule`, sans espace. `!important` est accepté et sans effet. La valeur de `style` l’emporte sur l’attribut, comme en CSS. Toute autre propriété est refusée avec le fichier, la ligne, la propriété et sa valeur. Voir la [spécification](../spec/svg-exports.md#attribut-style).
 
 Aucune action publique. Arrêt avant la phase 7 et les propositions amont.

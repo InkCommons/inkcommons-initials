@@ -172,6 +172,8 @@ impl Scene {
 struct Style {
     ctm: Affine,
     color: Rgb,
+    /// Règle `fill-rule` héritée.
+    even_odd: bool,
     clips: Vec<Clip>,
 }
 
@@ -255,6 +257,7 @@ impl<'a, 'i> Reader<'a, 'i> {
         let style = Style {
             ctm: Affine::IDENTITY,
             color: [0, 0, 0],
+            even_odd: false,
             clips: Vec::new(),
         };
         for child in root.children() {
@@ -319,9 +322,21 @@ impl<'a, 'i> Reader<'a, 'i> {
                     )
                 })?;
         }
-        if let Some(raw) = node.attribute("fill") {
+        let declared = declarations(node)?;
+        if let Some(d) = declared.iter().find(|d| d.0 == "clip-rule") {
+            return Err(refuse(
+                node,
+                Some("clip-rule"),
+                Some(d.1),
+                "clip-rule n’est accepté que sur le chemin d’un <clipPath>",
+            ));
+        }
+        if let Some(raw) = property(node, &declared, "fill") {
             style.color = color(raw)
                 .ok_or_else(|| refuse(node, Some("fill"), Some(raw), "couleur #rrggbb attendue"))?;
+        }
+        if let Some(raw) = property(node, &declared, "fill-rule") {
+            style.even_odd = rule_value(node, "fill-rule", raw)?;
         }
         if let Some(raw) = node.attribute("clip-path") {
             let def = raw
@@ -348,7 +363,7 @@ impl<'a, 'i> Reader<'a, 'i> {
         out: &mut Vec<Shape>,
         layer: bool,
     ) -> Result<(), Unsupported> {
-        let mut allowed = vec!["id", "fill", "transform", "clip-path"];
+        let mut allowed = vec!["id", "fill", "style", "transform", "clip-path"];
         if layer {
             allowed.extend(["inkscape:groupmode", "inkscape:label"]);
         }
@@ -378,24 +393,31 @@ impl<'a, 'i> Reader<'a, 'i> {
                 }
                 "defs" => defs(child)?,
                 "path" => {
-                    check_attributes(child, &["id", "d", "fill", "fill-rule", "transform"], true)?;
+                    check_attributes(
+                        child,
+                        &["id", "d", "fill", "fill-rule", "style", "transform"],
+                        true,
+                    )?;
                     let s = self.inherit(child, style)?;
                     let path = path_data(child)?;
-                    let even_odd = rule(child, "fill-rule")?;
-                    out.push(shape(child, s, path, even_odd));
+                    out.push(shape(child, s, path));
                 }
                 "rect" => {
-                    check_attributes(child, &["id", "x", "y", "width", "height", "fill"], true)?;
+                    check_attributes(
+                        child,
+                        &["id", "x", "y", "width", "height", "fill", "style"],
+                        true,
+                    )?;
                     let s = self.inherit(child, style)?;
                     let x = length(child, "x", Some(0.))?;
                     let y = length(child, "y", Some(0.))?;
                     let w = length(child, "width", None)?;
                     let h = length(child, "height", None)?;
                     let path = Rect::new(x, y, x + w, y + h).to_path(0.01);
-                    out.push(shape(child, s, path, false));
+                    out.push(shape(child, s, path));
                 }
                 "circle" => {
-                    check_attributes(child, &["id", "cx", "cy", "r", "fill"], true)?;
+                    check_attributes(child, &["id", "cx", "cy", "r", "fill", "style"], true)?;
                     let s = self.inherit(child, style)?;
                     let c = (
                         length(child, "cx", Some(0.))?,
@@ -403,7 +425,7 @@ impl<'a, 'i> Reader<'a, 'i> {
                     );
                     let r = length(child, "r", None)?;
                     let path = circle(c.0, c.1, r);
-                    out.push(shape(child, s, path, false));
+                    out.push(shape(child, s, path));
                 }
                 _ => return Err(refuse(child, None, None, "élément hors du sous-ensemble")),
             }
@@ -412,10 +434,10 @@ impl<'a, 'i> Reader<'a, 'i> {
     }
 }
 
-fn shape(node: Node, style: Style, path: BezPath, even_odd: bool) -> Shape {
+fn shape(node: Node, style: Style, path: BezPath) -> Shape {
     Shape {
         path: style.ctm * path,
-        even_odd,
+        even_odd: style.even_odd,
         color: style.color,
         clips: style.clips,
         line: line(node),
@@ -449,7 +471,21 @@ fn defs(node: Node) -> Result<(), Unsupported> {
                 "un seul <path> attendu dans <clipPath>",
             ));
         }
-        check_attributes(paths[0], &["d", "clip-rule"], false)?;
+        check_attributes(paths[0], &["d", "clip-rule", "style"], false)?;
+        let declared = declarations(paths[0])?;
+        if let Some(raw) = property(paths[0], &declared, "fill") {
+            color(raw).ok_or_else(|| {
+                refuse(
+                    paths[0],
+                    Some("fill"),
+                    Some(raw),
+                    "couleur #rrggbb attendue",
+                )
+            })?;
+        }
+        if let Some(raw) = property(paths[0], &declared, "fill-rule") {
+            rule_value(paths[0], "fill-rule", raw)?;
+        }
     }
     Ok(())
 }
@@ -461,7 +497,10 @@ fn clip(def: Node, ctm: Affine) -> Result<Clip, Unsupported> {
         .ok_or_else(|| refuse(def, None, None, "un seul <path> attendu dans <clipPath>"))?;
     Ok(Clip {
         path: ctm * path_data(path)?,
-        even_odd: rule(path, "clip-rule")?,
+        even_odd: match property(path, &declarations(path)?, "clip-rule") {
+            Some(raw) => rule_value(path, "clip-rule", raw)?,
+            None => false,
+        },
     })
 }
 
@@ -524,17 +563,78 @@ fn path_data(node: Node) -> Result<BezPath, Unsupported> {
         .ok_or_else(|| refuse(node, Some("d"), Some(raw), "données de chemin illisibles"))
 }
 
-fn rule(node: Node, name: &str) -> Result<bool, Unsupported> {
-    match node.attribute(name) {
-        None | Some("nonzero") => Ok(false),
-        Some("evenodd") => Ok(true),
-        Some(v) => Err(refuse(
+fn rule_value(node: Node, name: &str, raw: &str) -> Result<bool, Unsupported> {
+    match raw {
+        "nonzero" => Ok(false),
+        "evenodd" => Ok(true),
+        v => Err(refuse(
             node,
             Some(name),
             Some(v),
             "nonzero ou evenodd attendu",
         )),
     }
+}
+
+/// Déclarations de l’attribut `style`, limitées à `fill`, `fill-rule` et
+/// `clip-rule`. Aucune espace n’est admise. Le suffixe `!important` est
+/// accepté et sans effet, faute de feuille de style.
+fn declarations<'a>(node: Node<'a, '_>) -> Result<Vec<(&'a str, &'a str)>, Unsupported> {
+    let Some(raw) = node.attribute("style") else {
+        return Ok(Vec::new());
+    };
+    if raw.chars().any(char::is_whitespace) {
+        return Err(refuse(
+            node,
+            Some("style"),
+            Some(raw),
+            "espace superflue dans style, écrire par exemple fill:#57b79e",
+        ));
+    }
+    let body = raw.strip_suffix(';').unwrap_or(raw);
+    let mut out: Vec<(&str, &str)> = Vec::new();
+    for decl in body.split(';') {
+        let Some((name, value)) = decl.split_once(':') else {
+            return Err(refuse(
+                node,
+                Some("style"),
+                Some(raw),
+                "déclaration propriété:valeur attendue",
+            ));
+        };
+        let value = value.strip_suffix("!important").unwrap_or(value);
+        if !["fill", "fill-rule", "clip-rule"].contains(&name) {
+            return Err(refuse(
+                node,
+                Some(name),
+                Some(value),
+                "propriété de style hors du sous-ensemble, seules fill, fill-rule et clip-rule sont acceptées",
+            ));
+        }
+        if out.iter().any(|d| d.0 == name) {
+            return Err(refuse(
+                node,
+                Some(name),
+                Some(value),
+                "propriété déclarée deux fois dans style",
+            ));
+        }
+        out.push((name, value));
+    }
+    Ok(out)
+}
+
+/// Valeur d’une propriété. Comme en CSS, `style` l’emporte sur l’attribut.
+fn property<'a>(
+    node: Node<'a, '_>,
+    declared: &[(&'a str, &'a str)],
+    name: &str,
+) -> Option<&'a str> {
+    declared
+        .iter()
+        .find(|d| d.0 == name)
+        .map(|d| d.1)
+        .or_else(|| node.attribute(name))
 }
 
 fn length(node: Node, name: &str, default: Option<f64>) -> Result<f64, Unsupported> {

@@ -134,8 +134,8 @@ fn retouches_hors_perimetre_signalees() {
         ),
         (
             r#"<rect width="256" height="256"/>"#,
-            r##"<rect width="256" height="256" style="fill:#000"/>"##,
-            "style",
+            r#"<rect width="256" height="256" style="opacity:.5"/>"#,
+            "opacity",
         ),
         (
             r#"<g transform="rotate(90 128 128)">"#,
@@ -213,5 +213,136 @@ fn les_exemples_du_module_sont_acceptes() {
     for name in ["B-azur", "B-azur-42", "O-volute", "o"] {
         let scene = Scene::parse(&read(&format!("examples/{name}.svg"))).unwrap();
         assert!(scene.shapes().count() > 0, "{name}");
+    }
+}
+
+/// Remplace la première occurrence sur la ligne qui contient `marker`.
+fn on_line(svg: &str, marker: &str, from: &str, to: &str) -> String {
+    let out: String = svg
+        .lines()
+        .map(|l| {
+            if l.contains(marker) {
+                l.replacen(from, to, 1)
+            } else {
+                l.to_string()
+            }
+        })
+        .map(|l| l + "\n")
+        .collect();
+    assert_ne!(out, svg, "{marker} : rien remplacé");
+    out
+}
+
+fn export(svg: &str) -> Vec<u8> {
+    pdf::write(&Scene::parse(svg).unwrap(), &[GOLD])
+}
+
+#[test]
+fn style_recolore_la_volute() {
+    let svg = read("examples/O-volute.svg");
+    let green = export(&green_copy(&svg));
+    // Inkscape écrit la couleur retouchée dans style à la place de fill.
+    let edited = on_line(
+        &svg,
+        r#"id="manuscrit""#,
+        r##"fill="#edbd57""##,
+        r#"style="fill:#57b79e""#,
+    );
+    let bytes = export(&edited);
+    assert_eq!(gold_ops(&bytes), gold_ops(&export(&svg)) - 9);
+    assert_eq!(bytes, green);
+}
+
+#[test]
+fn style_l_emporte_sur_fill() {
+    let svg = read("examples/O-volute.svg");
+    let original = export(&svg);
+    let green = export(&green_copy(&svg));
+    let both = on_line(
+        &svg,
+        r#"id="manuscrit""#,
+        r##"fill="#edbd57""##,
+        r##"fill="#edbd57" style="fill:#57b79e""##,
+    );
+    assert_eq!(export(&both), green);
+    // Et dans l’autre sens, avec un !important sans effet.
+    let back = on_line(
+        &svg,
+        r#"id="manuscrit""#,
+        r##"fill="#edbd57""##,
+        r##"fill="#57b79e" style="fill:#edbd57!important""##,
+    );
+    assert_eq!(export(&back), original);
+    // Le style d’un groupe parent cède devant l’attribut d’un enfant.
+    let svg_b = read("examples/B-azur-42.svg");
+    let parent = on_line(
+        &svg_b,
+        r#"id="dorure""#,
+        r##"fill="#edbd57""##,
+        r##"style="fill:#edbd57;fill-rule:nonzero""##,
+    );
+    assert_eq!(export(&parent), export(&svg_b));
+}
+
+#[test]
+fn style_clip_rule_sur_une_decoupe() {
+    let svg = read("examples/B-azur-42.svg");
+    let edited = on_line(
+        &svg,
+        r#"id="hors-lettre""#,
+        r#"clip-rule="evenodd""#,
+        r#"style="clip-rule:evenodd""#,
+    );
+    assert_eq!(export(&edited), export(&svg));
+}
+
+#[test]
+fn style_hors_perimetre_refuse() {
+    let svg = read("examples/O-volute.svg");
+    let rect = r#"<rect width="256" height="256"/>"#;
+    let cases = [
+        (
+            r#"<rect width="256" height="256" style="stroke:red"/>"#,
+            "stroke",
+            "red",
+        ),
+        (
+            r##"<rect width="256" height="256" style="fill:#000;opacity:.5"/>"##,
+            "opacity",
+            ".5",
+        ),
+        (
+            r##"<rect width="256" height="256" style="fill: #000"/>"##,
+            "style",
+            "fill: #000",
+        ),
+        (
+            r##"<rect width="256" height="256" style="fill:#000;fill:#111"/>"##,
+            "fill",
+            "#111",
+        ),
+        (
+            r#"<rect width="256" height="256" style="fill:navy"/>"#,
+            "fill",
+            "navy",
+        ),
+        (
+            r#"<rect width="256" height="256" style="clip-rule:evenodd"/>"#,
+            "clip-rule",
+            "evenodd",
+        ),
+        (
+            r#"<rect width="256" height="256" style="fill-rule:pair"/>"#,
+            "fill-rule",
+            "pair",
+        ),
+    ];
+    for (to, property, value) in cases {
+        let edited = svg.replacen(rect, to, 1);
+        let err = Scene::parse(&edited).unwrap_err();
+        assert_eq!(err.line, 4, "{err}");
+        assert_eq!(err.element, "rect", "{err}");
+        assert_eq!(err.property.as_deref(), Some(property), "{err}");
+        assert_eq!(err.value.as_deref(), Some(value), "{err}");
     }
 }
