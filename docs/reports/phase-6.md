@@ -83,6 +83,7 @@ LaTeX a été compilé avec la TeX Live 2022 locale. Chromium et LibreOffice vie
 - La police ne transporte pas le ton direct. L’or y est une couleur de palette. Les contours ne portent aucune instruction de rendu pour les petites tailles.
 - La police couleur pèse 910 ko. Un sous-ensemble de lettres réduit ce poids. Aucune compression WOFF2 n’est fournie.
 - LibreOffice 26.8 dessine les contours de repli dans son export PDF. La couleur dans Writer passe par l’image SVG. Dans LaTeX, la capitale n’existe que dans l’image.
+- Après le passage des polices sous OFL, seule la table `name` des polices a changé. Les polices et le document ODT ont été régénérés et contrôlés octet par octet. Les rendus HTML et LibreOffice n’ont pas été refaits, faute de Chromium, de LibreOffice et de Nix sur la machine locale. Les références HTML et ODT datent donc de la version précédente des polices. Le rendu LaTeX a été refait.
 - Les rendus de référence dépendent des versions d’outils citées. La comparaison tolère 2 % de pixels très différents.
 
 ## Décisions du mainteneur
