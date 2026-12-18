@@ -1,0 +1,36 @@
+FONTLOG de Rubricelle
+=====================
+
+Fichiers
+--------
+Rubricelle.ttf       Police couleur OpenType, tables COLR version 1 et CPAL.
+                     Chaque capitale garde un glyphe de contour monochrome
+                     pour les logiciels sans COLR.
+RubricelleMono.ttf   Les mêmes contours, sans couleur, famille « Rubricelle Mono ».
+
+Les capitales A à Z et les minuscules a à z donnent les 26 lettrines.
+
+Licence
+-------
+Copyright (c) Sébastien Celles 2026.
+
+Ces polices sont sous SIL Open Font License, version 1.1, sans nom de police
+réservé. Le texte de la licence figure dans LICENSES/OFL-1.1.txt à la racine
+du dépôt. Il doit accompagner toute redistribution des polices.
+Voir aussi https://openfontlicense.org.
+
+Le programme qui les produit, InkCommons Initials, est sous licence MIT
+(fichier LICENSE). La licence OFL ne s’applique qu’aux fichiers de police.
+Un document qui utilise ou intègre les polices garde sa propre licence.
+
+Origine
+-------
+Les glyphes sont calculés par `cargo run --locked --example police` à partir
+des 26 SVG des lombardes azur de graine 42 produits par le module. Aucune
+police tierce n’entre dans ces fichiers. Les silhouettes des lombardes
+viennent de planches du domaine public (docs/sources.md).
+
+Historique
+----------
+2026-12-18  Version 0.1. Première construction, phase 6. Licence SIL OFL 1.1
+            décidée par le mainteneur le même jour.

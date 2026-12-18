@@ -90,6 +90,6 @@ Tous les paquets ajoutés sont écrits en Rust, sans script de construction. Qua
 | [yoke 0.8.4](https://docs.rs/crate/yoke/0.8.4/source/Cargo.toml), [yoke-derive 0.8.4](https://docs.rs/crate/yoke-derive/0.8.4/source/Cargo.toml) (macro), [zerofrom 0.1.8](https://docs.rs/crate/zerofrom/0.1.8/source/Cargo.toml), [zerofrom-derive 0.1.8](https://docs.rs/crate/zerofrom-derive/0.1.8/source/Cargo.toml) (macro) | Unicode-3.0 |
 | [synstructure 0.14.0](https://docs.rs/crate/synstructure/0.14.0/source/Cargo.toml) (macro) | MIT |
 
-Les licences Zlib et [Unicode-3.0](https://spdx.org/licenses/Unicode-3.0.html) sont permissives et autorisent l’usage commercial, avec conservation de la notice lors d’une redistribution du code source. La police produite ne contient aucun code de ces paquets.
+Les licences Zlib et [Unicode-3.0](https://spdx.org/licenses/Unicode-3.0.html) sont permissives et autorisent l’usage commercial, avec conservation de la notice lors d’une redistribution du code source. La police produite ne contient aucun code de ces paquets. Elle est sous SIL OFL 1.1, alors que le code du module reste sous MIT. Voir la [répartition des licences](licence-proposee.md#polices-produites).
 
 Les autres choix ne conviennent pas pour écrire le fichier depuis la bibliothèque. `ttf-parser` et `skrifa` servent à lire. `fonttools` est écrit en Python.

@@ -1,6 +1,7 @@
 //! Police couleur OpenType COLRv1 à partir de scènes SVG, une par capitale.
 //! Chaque capitale a un glyphe de contour monochrome, utilisé quand le moteur
 //! ignore COLR. Les couches de couleur sont des glyphes sans caractère.
+//! Les polices produites sont sous SIL OFL 1.1 (LICENSES/OFL-1.1.txt). Le code reste MIT.
 use crate::scene::{Rgb, Scene};
 use i_overlay::core::{fill_rule::FillRule, overlay_rule::OverlayRule};
 use i_overlay::float::{simplify::SimplifyShape, single::SingleFloatOverlay};
@@ -40,14 +41,20 @@ pub struct Names<'a> {
     pub family: &'a str,
     pub version: &'a str,
     pub copyright: &'a str,
+    /// Description de la licence, identifiant 13 de la table `name`.
     pub license: &'a str,
+    /// Adresse de la licence, identifiant 14.
+    pub license_url: &'a str,
 }
 
 pub const RUBRICELLE: Names<'static> = Names {
     family: "Rubricelle",
     version: "Version 0.1",
-    copyright: "Copyright 2026 Sébastien Celles",
-    license: "Licence MIT. Voir le fichier LICENSE du module InkCommons Initials.",
+    copyright: "Copyright (c) Sébastien Celles 2026",
+    // Formule recommandée par SIL. Aucun nom de police réservé.
+    license: "This Font Software is licensed under the SIL Open Font License, Version 1.1. \
+This license is available with a FAQ at: https://openfontlicense.org",
+    license_url: "https://openfontlicense.org",
 };
 
 /// Les deux fichiers produits.
@@ -442,6 +449,7 @@ fn assemble(letters: &[Letter], names: Names, color: bool) -> Result<Vec<u8>, Fo
         (5, names.version.to_string()),
         (6, format!("{postscript}-Regular")),
         (13, names.license.to_string()),
+        (14, names.license_url.to_string()),
     ]
     .into_iter()
     .map(|(id, text)| NameRecord::new(3, 1, 0x409, NameId::new(id), text.into()))

@@ -90,7 +90,7 @@ fn deux_specimens_en_couleur_et_en_contours() {
 }
 
 #[test]
-fn noms_de_famille_originaux() {
+fn noms_originaux_et_licence_ofl() {
     let b = scene("B-azur-42");
     let fonts = font::build(&[('B', &b)], RUBRICELLE).unwrap();
     for (bytes, family) in [
@@ -106,6 +106,18 @@ fn noms_de_famille_originaux() {
             .map(|r| r.string(name.string_data()).unwrap().to_string())
             .collect();
         assert_eq!(found, [family]);
+        let text = |id: u16| {
+            name.name_record()
+                .iter()
+                .find(|r| r.name_id().to_u16() == id)
+                .map(|r| r.string(name.string_data()).unwrap().to_string())
+                .unwrap()
+        };
+        assert_eq!(text(0), "Copyright (c) Sébastien Celles 2026");
+        assert!(text(13).contains("SIL Open Font License, Version 1.1"));
+        assert_eq!(text(14), "https://openfontlicense.org");
+        // Aucun nom réservé n’est déclaré.
+        assert!(!text(13).contains("Reserved"));
         assert_eq!(font.os2().unwrap().fs_type(), 0);
     }
 }

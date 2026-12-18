@@ -41,7 +41,7 @@ La copie verte du O garde 33 formes sur la plaque. Les [plaques de référence](
 
 Le nom **Rubricelle** évoque la rubrique et le rubricateur. Une recherche sur le web le 18 décembre 2026 n’a trouvé aucune police de ce nom. Aucune police tierce ni du catalogue Initialis n’est utilisée. Le [module de police](../../src/font.rs) construit deux fichiers avec write-fonts.
 
-- [Rubricelle.ttf](../../integrations/polices/Rubricelle.ttf), 994 ko. Tables COLR version 1 et CPAL. Les capitales A à Z et les minuscules a à z pointent vers les 26 lettrines. Chaque lettrine est une pile de couches. Une couche regroupe des formes consécutives de même couleur. Elle est peinte par un glyphe sans caractère et une couleur de palette. La police compte 6 328 glyphes et 6 couleurs.
+- [Rubricelle.ttf](../../integrations/polices/Rubricelle.ttf), 910 ko. Tables COLR version 1 et CPAL. Les capitales A à Z et les minuscules a à z pointent vers les 26 lettrines. Chaque lettrine est une pile de couches. Une couche regroupe des formes consécutives de même couleur. Elle est peinte par un glyphe sans caractère et une couleur de palette. La police compte 6 328 glyphes et 6 couleurs.
 - [RubricelleMono.ttf](../../integrations/polices/RubricelleMono.ttf), 36 ko. Famille « Rubricelle Mono ». Les mêmes glyphes de contour, sans table de couleur.
 
 Le glyphe de base de chaque capitale réunit le cadre et la lettre. C’est le repli monochrome. Un moteur sans COLR l’affiche dans la couleur du texte. Le cadratin vaut 2 048 unités. La case de 256 unités SVG occupe un cadratin, de la ligne de base au sommet.
@@ -81,15 +81,13 @@ LaTeX a été compilé avec la TeX Live 2022 locale. Chromium et LibreOffice vie
 - Une forme est dorée par sa couleur exacte. Une forme qui doit paraître dorée sans l’être doit utiliser une autre teinte. Dans la palette `or`, la lettre est en `#edbd57` et serait donc dorée.
 - Les couleurs ordinaires restent en RVB, sans profil ni conversion CMJN. La conversion revient à l’imprimeur. Le PDF ne déclare ni surimpression ni grossi pour la plaque Or.
 - La police ne transporte pas le ton direct. L’or y est une couleur de palette. Les contours ne portent aucune instruction de rendu pour les petites tailles.
-- La police couleur pèse près de 1 Mo. Un sous-ensemble de lettres réduit ce poids. Aucune compression WOFF2 n’est fournie.
+- La police couleur pèse 910 ko. Un sous-ensemble de lettres réduit ce poids. Aucune compression WOFF2 n’est fournie.
 - LibreOffice 26.8 dessine les contours de repli dans son export PDF. La couleur dans Writer passe par l’image SVG. Dans LaTeX, la capitale n’existe que dans l’image.
 - Les rendus de référence dépendent des versions d’outils citées. La comparaison tolère 2 % de pixels très différents.
 
 ## Décisions ouvertes
 
-1. **Licence des polices produites.** La table `name` indique aujourd’hui la licence MIT du module. Deux options sont possibles.
-   - Garder la licence MIT, comme le code et les autres exports. La réutilisation reste simple, mais cette licence est rare pour une police.
-   - Publier les polices sous SIL OFL 1.1, comme les polices produites par le générateur de Cursive. Il faut alors décider si « Rubricelle » devient un nom de police réservé.
+1. **Licence des polices produites. Tranchée le 18 décembre 2026.** Les deux polices sont sous [SIL OFL 1.1](../../LICENSES/OFL-1.1.txt), sans nom de police réservé. Le code reste sous MIT. La table `name` porte le copyright « Copyright (c) Sébastien Celles 2026 » (identifiant 0), la formule de licence recommandée par SIL (13) et l’adresse https://openfontlicense.org (14). Le [FONTLOG](../../integrations/polices/FONTLOG.txt) accompagne les polices. La [répartition des licences](../licence-proposee.md#polices-produites) est détaillée à part. Le texte de la licence vient de [openfontlicense.org](https://openfontlicense.org/documents/OFL.txt). Seul l’en-tête du modèle a été rempli, sans ligne Reserved Font Name. Les polices, le document ODT qui les intègre et les références ont été régénérés.
 2. **Attribut `style`.** Accepter `style` quand il ne contient que `fill`, `fill-rule` ou `clip-rule` faciliterait les retouches dans Inkscape. La règle resterait stricte pour toute autre déclaration.
 
 Aucune action publique. Arrêt avant la phase 7 et les propositions amont.

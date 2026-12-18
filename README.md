@@ -1,6 +1,6 @@
 # InkCommons Initials
 
-Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli et conserve le geste source. Il exporte les lettrines en PDF avec l’or en ton direct et en police couleur COLRv1. [Licence MIT](LICENSE).
+Un module Rust qui transforme une trajectoire manuscrite en contour SVG rempli et conserve le geste source. Il exporte les lettrines en PDF avec l’or en ton direct et en police couleur COLRv1. Le code est sous [licence MIT](LICENSE). Les polices produites sont sous [SIL OFL 1.1](LICENSES/OFL-1.1.txt), sans nom réservé ([répartition](docs/licence-proposee.md#polices-produites)).
 
 ## Exporter en PDF et en police couleur
 
@@ -15,7 +15,7 @@ cargo run --locked --example police
 
 La première commande écrit un PDF vectoriel avec ses six calques. Les formes de couleur `#edbd57` sont imprimées sur une plaque de ton direct nommée `Or`. Le calque ne compte pas. Ainsi le brin ivoire du calque Dorure reste hors de la plaque. Sans argument, `exporter` régénère les PDF de référence dans `target/exports/`.
 
-La seconde commande écrit les 26 lombardes azur de graine 42 en SVG, les relit, puis construit [Rubricelle.ttf](integrations/polices/Rubricelle.ttf) en COLRv1 et [RubricelleMono.ttf](integrations/polices/RubricelleMono.ttf) en contours seuls. Pour un lot retouché, passer le dossier qui contient `A.svg` à `Z.svg`. En CSS, appliquer la police à `::first-letter`.
+La seconde commande écrit les 26 lombardes azur de graine 42 en SVG, les relit, puis construit [Rubricelle.ttf](integrations/polices/Rubricelle.ttf) en COLRv1 et [RubricelleMono.ttf](integrations/polices/RubricelleMono.ttf) en contours seuls. Ces deux polices sont sous SIL OFL 1.1. Joindre [le texte de la licence](LICENSES/OFL-1.1.txt) à toute redistribution, comme l’indique le [FONTLOG](integrations/polices/FONTLOG.txt). Pour un lot retouché, passer le dossier qui contient `A.svg` à `Z.svg`. En CSS, appliquer la police à `::first-letter`.
 
 ```css
 @font-face {
