@@ -55,3 +55,18 @@ La phase 1b réutilise kurbo et les lecteurs existants. La phase 3 calcule l’e
 | Selon l’architecture native | cpufeatures 0.3.2, libc 0.2.191 | Détection de capacités matérielles et interfaces système pour certaines plateformes. Absents du graphe `wasm32-unknown-unknown`. |
 
 L’[inventaire vérifié](../scripts/wasm-deps.txt) inclut le module et 37 dépendances pour WebAssembly. Inkscape 1.2.2 a servi à un essai d’édition indépendant. Aucun binaire de cet éditeur n’est distribué ni nécessaire au script de contrôle.
+
+## Phase 6, export PDF, 18 décembre 2026
+
+L’export PDF utilise [pdf-writer 0.16.0](https://docs.rs/pdf-writer/0.16.0/pdf_writer/), `MIT OR Apache-2.0`. Ce paquet écrit les objets PDF sans dépendance native. Il fournit directement l’espace [`Separation`](https://docs.rs/pdf-writer/0.16.0/pdf_writer/writers/struct.Separation.html) nécessaire au ton direct de l’or, les fonctions exponentielles de repli et les listes de propriétés des calques.
+
+[krilla 0.8.2](https://docs.rs/crate/krilla/0.8.2/source/Cargo.toml) a été écarté. Il sait écrire une couleur `Separation`, mais il ajoute une couche de haut niveau au-dessus de pdf-writer, avec le texte, les polices, les images et une vingtaine de dépendances directes, dont flate2, skrifa et subsetter. Ses sources 0.8.2 ne proposent pas de calques optionnels. Le module n’a besoin que de tracés pleins, de découpes, d’une plaque nommée et des calques. pdf-writer donne aussi un contrôle direct des octets, utile pour comparer les PDF de référence.
+
+| Paquet ajouté au graphe WebAssembly | Licence déclarée | Rôle |
+|---|---|---|
+| [pdf-writer 0.16.0](https://docs.rs/crate/pdf-writer/0.16.0/source/Cargo.toml) | MIT OR Apache-2.0 | Écriture des objets et du flux de contenu. |
+| [bitflags 2.13.2](https://docs.rs/crate/bitflags/2.13.2/source/Cargo.toml) | MIT OR Apache-2.0 | Drapeaux typés. Déjà présent pour les tests. |
+| [ryu 1.0.23](https://docs.rs/crate/ryu/1.0.23/source/Cargo.toml) | Apache-2.0 OR BSL-1.0 | Écriture des nombres. Les deux licences permettent l’usage commercial. |
+| itoa 1.0.19, memchr 2.8.4 | MIT OR Apache-2.0, Unlicense OR MIT | Déjà présents dans le graphe WebAssembly. |
+
+Aucun de ces paquets ne contient de script de construction ni de code C. La fonctionnalité `positions` de roxmltree, déjà présente, est activée pour indiquer la ligne fautive d’un SVG refusé.

@@ -35,6 +35,18 @@ done
 cmp target/main-levee/volute.inkml examples/volute.inkml
 cmp target/main-levee/volute.png examples/volute.png
 cmp target/main-levee/brut.png examples/volute-brute.png
+cargo run --locked --example exporter
+for name in O-volute B-azur-42; do
+    cmp "target/exports/$name.pdf" "examples/$name.pdf"
+done
+# Deux dessins distincts, un seul compagnon inchangé.
+if cmp -s target/exports/O-volute.pdf target/exports/O-volute-vert.pdf; then
+    echo "La retouche de la volute a disparu du PDF" >&2
+    exit 1
+fi
+for svg in examples/O-volute.svg target/exports/O-volute-vert.svg; do
+    cargo run --locked --example reassocier -- "$svg" examples/O-volute.inkml
+done
 
 # Une nouvelle dépendance ou version demande une revue avant ajout à la liste.
 # On inclut les scripts de construction et les macros, en excluant les tests.

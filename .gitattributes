@@ -2,3 +2,6 @@
 *.inkml -text
 *.svg text eol=lf
 demo/encre.js text eol=lf
+*.pdf binary
+*.ttf binary
+*.odt binary
