@@ -1,6 +1,6 @@
 # Quel dessin exporter en PDF et en police couleur ?
 
-**18 décembre 2026. Décision à soumettre avant la phase 6.** Le [choix du SVG et de son compagnon](decision-svg.md) reste acquis. Le geste original reste dans l’InkML. La question porte sur les retouches du dessin après sa génération.
+**18 décembre 2026. Décision du mainteneur, option 1. Le SVG fourni fait foi pour le dessin.** La comparaison ci-dessous reste consultable. Le [choix du SVG et de son compagnon](decision-svg.md) reste acquis. Le geste original reste dans l’InkML. La question porte sur les retouches du dessin après sa génération.
 
 ![Deux O identiques sauf la volute centrale, dorée à gauche et verte à droite](volutes.png)
 
@@ -24,12 +24,14 @@ Le moteur construit une représentation commune des formes et des encres, puis p
 
 La [volute](../examples/O-volute.svg) est dorée dans le calque Ornements. Dans le [B à entrelacs](../examples/B-azur-42.svg), le calque Dorure contient aussi un brin ivoire et des détails vermillon. Traiter tout le calque comme un ton direct donnerait une plaque incorrecte. Il faudra distinguer les formes à dorer de leur couleur d’aperçu et contrôler séparément ces deux spécimens.
 
-## Recommandation
+## Recommandation et décision
 
-Je recommande **l’option 1** pour conserver les retouches dans la chaîne d’édition. Commencer par le sous-ensemble SVG produit par le module. Vérifier que les deux dessins ci-dessus restent distincts après export et que les octets du compagnon restent intacts.
+Recommandation soumise avant la décision : **l’option 1** pour conserver les retouches dans la chaîne d’édition. Commencer par le sous-ensemble SVG produit par le module. Vérifier que les deux dessins ci-dessus restent distincts après export et que les octets du compagnon restent intacts.
 
-- [ ] **Option 1**. Le SVG fourni fait foi pour le dessin.
+- [x] **Option 1**. Le SVG fourni fait foi pour le dessin.
 - [ ] **Option 2**. La composition Rust fait foi pour le dessin.
+
+Le 18 décembre 2026, le mainteneur a retenu l’option 1. Les exports de phase 6 lisent le SVG fourni. Le moteur ne recompose pas le dessin. Le [rapport de phase 6](reports/phase-6.md) décrit le sous-ensemble SVG accepté et le traitement de la dorure.
 
 ## Reproduire le contrôle local
 
