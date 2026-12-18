@@ -84,3 +84,79 @@ fn pas_de_semis_sans_contreforme() {
     let semis = group(&svg, "semis");
     assert!(!semis.contains("<circle") && !semis.contains("<path"));
 }
+
+#[test]
+fn chaque_motif_est_visible_sur_sa_surface() {
+    use resvg::{tiny_skia, usvg};
+
+    let initial = Initial::new(MASTER, INK, PEN, Effects::default()).unwrap();
+    let render = |options| {
+        let svg = initial.svg_with(Palette::Azur, options);
+        let tree = usvg::Tree::from_str(&svg, &Default::default(), &Default::default()).unwrap();
+        let mut pixels = tiny_skia::Pixmap::new(512, 512).unwrap();
+        resvg::render(&tree, Default::default(), &mut pixels.as_mut());
+        pixels
+    };
+    let none = Ornaments {
+        seed: 42,
+        vines: false,
+        filigree: false,
+        poisson: false,
+        braid: false,
+    };
+    let base = render(none);
+    // En azur, le cadre et les contreformes sont tous deux vermillon.
+    // Les positions des pixels permettent de distinguer les deux surfaces.
+    for (name, options, color) in [
+        (
+            "rinceaux",
+            Ornaments {
+                vines: true,
+                ..none
+            },
+            [21, 59, 106],
+        ),
+        (
+            "filigrane",
+            Ornaments {
+                filigree: true,
+                ..none
+            },
+            [255, 242, 207],
+        ),
+        (
+            "semis",
+            Ornaments {
+                poisson: true,
+                ..none
+            },
+            [173, 56, 40],
+        ),
+        (
+            "entrelacs",
+            Ornaments {
+                braid: true,
+                ..none
+            },
+            [173, 56, 40],
+        ),
+    ] {
+        let image = render(options);
+        let mut visible = 0;
+        for (i, (a, b)) in base.pixels().iter().zip(image.pixels()).enumerate() {
+            if a == b {
+                continue;
+            }
+            let (x, y) = (i % 512, i / 512);
+            let frame = !(42..470).contains(&x) || !(42..470).contains(&y);
+            assert_eq!(frame, options.braid, "{name} à ({x}, {y})");
+            if [a.red(), a.green(), a.blue()] == color {
+                visible += 1;
+            }
+        }
+        assert!(
+            visible > 100,
+            "{name} ne modifie que {visible} pixels de la surface attendue"
+        );
+    }
+}

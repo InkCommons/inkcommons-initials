@@ -23,6 +23,12 @@ Le [port partiel d’Initialis](../sources.md#phase-4-port-partiel-dinitialis) c
 - La suite de la graine 42 est contrôlée sur cinq valeurs issues du JavaScript amont. Les tests vérifient les distances du semis, deux poches disjointes avec îlot, les croisements de la tresse, la répétabilité, l’indépendance des familles et la conservation des calques de lettre. Le script compare également les fichiers SVG, InkML et PNG du spécimen après régénération.
 - Essai complémentaire sur les 26 lombardes en azur avec la graine 42. Les 26 SVG produits par Rust natif et par WebAssembly avec Node.js sont identiques octet par octet. Tous les compagnons sont identiques aux exports de phase 2. Contrôle visuel du B azur, du A vermillon et du Q or. Inkscape 1.2.2 retrouve les six calques et les quatre sous-groupes du B.
 
+## Contrôle complémentaire du 18 décembre 2026
+
+Le [test de rendu des quatre familles](../../tests/ornements.rs) compare le B azur sans décor procédural à quatre rendus de graine 42, chacun avec une seule famille active. Il vérifie que les rinceaux modifient le fond, le filigrane la lettre, le semis les contreformes et les entrelacs le cadre. Il contrôle aussi la séparation entre le cadre et le champ intérieur.
+
+Le [script local](../../scripts/check.sh) passe avec 42 tests réussis dans l’état actuel du dépôt. Il régénère aussi la [planche des effets de plume](phase-1b.md#planche-de-contrôle) en SVG et PNG. Une nouvelle comparaison des 26 lombardes ornées confirme que les deux moteurs, Rust natif et WebAssembly, produisent les mêmes SVG octet par octet. Les compagnons InkML restent identiques aux gestes sources. La notice MIT du port correspond à celle de la révision `6cf93f7` d’Initialis.
+
 ## Limites et arrêt
 
 Les budgets limitent la croissance à 22 essais pour les rinceaux et 16 pour le filigrane. Une zone très étroite peut rester vide. Les amorces issues des traits sont des candidats. Une lacune peut aussi recevoir une pousse indépendante. Le port ne reproduit pas l’ensemble des réglages ni le rendu WebGL d’Initialis. La tresse couvre les côtés d’un cadre carré. Les raccords en angle ne forment pas un nœud continu.
