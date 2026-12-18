@@ -95,3 +95,7 @@ Le [fichier mixte](../examples/O-volute.inkml) reprend les deux traces du O de l
 **Effets de plume sur le B lombard**, InkCommons Initials, 18 décembre 2026. [Générateur Rust](../examples/effets_1b.rs), [SVG](../demo/effets-1b.svg) et [PNG](../demo/effets-1b.png) sous [licence MIT](../LICENSE). Le [geste du B](../examples/B-azur.inkml) provient de la variante principale des lombardes, issue de [la planche 12 de Delamotte](#delamotte-12) du domaine public.
 
 Le générateur reprend les canaux X, Y, T et F. Il ajoute en mémoire une élévation de 55° et un azimut sinusoïdal de période 1 200 ms, d’amplitude 26° et de moyenne 30°. Ces deux valeurs angulaires sont simulées. Les légendes sont dessinées pour la planche avec des chemins originaux. Aucune police ni autre ressource externe n’est nécessaire.
+
+## Comparaison des dessins avant export
+
+**Deux couleurs pour la volute du O**, InkCommons Initials, 18 décembre 2026, [licence MIT](../LICENSE). La [comparaison](volutes.png) juxtapose deux rendus resvg du [O à volute](../examples/O-volute.svg) décrit en phase 5. Seule la [couleur du décor manuscrit](decision-exports.md#reproduire-le-contrôle-local) change sur la copie de droite.

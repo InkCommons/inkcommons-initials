@@ -126,6 +126,7 @@ Les tests comparent les pixels produits par resvg aux PNG versionnés. La comman
 
 ## Documentation
 
+- [Choix du dessin à exporter en phase 6, à valider](docs/decision-exports.md)
 - [Rapport de phase 5 et limites de la régularisation](docs/reports/phase-5.md)
 - [Rapport de phase 4 et méthode de génération des ornements](docs/reports/phase-4.md)
 - [Rapport de phase 3](docs/reports/phase-3.md) et [décision SVG](docs/decision-svg.md)
