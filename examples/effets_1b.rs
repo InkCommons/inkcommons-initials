@@ -120,8 +120,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     reference_speed: 140.,
                     reduction: 0.72,
                 }),
-                start_drop: 3.,
-                end_drop: 4.2,
+                start_drop: 1.9,
+                end_drop: 1.5,
                 ..Default::default()
             },
         ),

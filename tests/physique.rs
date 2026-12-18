@@ -144,6 +144,77 @@ fn debit_conditionne_par_le_temps_et_gouttes_independantes() {
 }
 
 #[test]
+fn gouttes_effilees_dans_le_sens_du_trait() {
+    let fx = Effects {
+        start_drop: 4.,
+        end_drop: 4.,
+        ..Default::default()
+    };
+    // Même rayon aux deux bouts. Le contact seul a un rayon de 3.
+    let direct = draw("", "0 0,100 0", POINT, fx);
+    let inverse = draw("", "100 0,0 0", POINT, fx);
+    let vertical = draw("", "0 0,0 100", POINT, fx);
+    assert_eq!(
+        direct
+            .elements()
+            .iter()
+            .filter(|e| matches!(e, kurbo::PathEl::MoveTo(_)))
+            .count(),
+        1
+    );
+    // Sur un seul segment, la demi-largeur décroît jusqu’au raccord
+    // à 20 unités de l’attaque et à 10 unités de l’arrêt.
+    for (x, radius) in [
+        (0., 4.),
+        (5., 3.844),
+        (10., 3.5),
+        (15., 3.156),
+        (20., 3.),
+        (90., 3.),
+        (92.5, 3.156),
+        (95., 3.5),
+        (97.5, 3.844),
+        (100., 4.),
+    ] {
+        for sign in [-1., 1.] {
+            for (delta, inside) in [(-0.06, true), (0.06, false)] {
+                let y = sign * (radius + delta);
+                assert_eq!(direct.contains((x, y).into()), inside, "{x}, {y}");
+                assert_eq!(inverse.contains((100. - x, y).into()), inside);
+                assert_eq!(vertical.contains((y, x).into()), inside);
+            }
+        }
+    }
+}
+
+#[test]
+fn goutte_suit_le_coude_et_respecte_les_leves() {
+    let fx = Effects {
+        start_drop: 4.,
+        ..Default::default()
+    };
+    let p = draw("", "0 0,0 0,5 0,5 50</trace><trace>40 0,40 50", POINT, fx);
+    assert!(p.contains((8.4, 5.).into()));
+    assert!(!p.contains((8.1, 15.).into()));
+    assert!(!p.contains((8.1, 50.).into()));
+    assert!(p.contains((43.4, 10.).into()));
+    // Un point posé, un trait très court ou un contact déjà large
+    // ne doivent pas se transformer en tache.
+    for trace in ["0 0,0 0", "0 0,2 0"] {
+        assert_eq!(
+            draw("", trace, POINT, fx),
+            draw("", trace, POINT, Effects::default())
+        );
+    }
+    let pressure = r#"<channel name="F"/>"#;
+    let wide = "0 0 1,100 0 1";
+    assert_eq!(
+        draw(pressure, wide, POINT, fx),
+        draw(pressure, wide, POINT, Effects::default())
+    );
+}
+
+#[test]
 fn rejeter_les_reglages_incoherents() {
     for fx in [
         Effects {

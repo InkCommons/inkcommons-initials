@@ -86,7 +86,7 @@ fn regenerer() {
     }
 }
 
-fn effects() -> [(&'static str, String); 5] {
+fn effects() -> [(&'static str, String); 6] {
     use inkcommons_initials::{Effects, Flow, Tines};
     let broad = Pen::Broad {
         width: 14.,
@@ -97,6 +97,10 @@ fn effects() -> [(&'static str, String); 5] {
         min_width: 1.6,
         max_width: 14.,
     };
+    let flow = Some(Flow {
+        reference_speed: 300.,
+        reduction: 0.8,
+    });
     let xml = r#"<ink xmlns="http://www.w3.org/2003/InkML"><traceFormat>
         <channel name="X"/><channel name="Y"/><channel name="F"/><channel name="T"/>
         <channel name="OA"/><channel name="OE"/></traceFormat>
@@ -137,10 +141,7 @@ fn effects() -> [(&'static str, String); 5] {
             case(
                 point,
                 Effects {
-                    flow: Some(Flow {
-                        reference_speed: 300.,
-                        reduction: 0.8,
-                    }),
+                    flow,
                     ..Default::default()
                 },
             ),
@@ -150,8 +151,20 @@ fn effects() -> [(&'static str, String); 5] {
             case(
                 point,
                 Effects {
-                    start_drop: 5.5,
-                    end_drop: 6.,
+                    start_drop: 5.4,
+                    end_drop: 5.1,
+                    ..Default::default()
+                },
+            ),
+        ),
+        (
+            "debit-gouttes",
+            case(
+                point,
+                Effects {
+                    flow,
+                    start_drop: 4.2,
+                    end_drop: 3.8,
                     ..Default::default()
                 },
             ),

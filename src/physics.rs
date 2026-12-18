@@ -27,8 +27,10 @@ pub struct Effects {
     pub writer: Option<Writer>,
     pub tines: Option<Tines>,
     pub flow: Option<Flow>,
-    /// Rayons en unités du geste. Zéro supprime la goutte correspondante.
+    /// Rayon visé à l’attaque, en unités du geste. Effilement sur cinq rayons.
+    /// Zéro désactive la goutte. Un contact plus large garde sa taille.
     pub start_drop: f64,
+    /// Rayon visé à l’arrêt. Effilement sur deux rayons et demi. Zéro le désactive.
     pub end_drop: f64,
     /// Écart maximal au polygone, en unités du geste. Zéro garde les arêtes.
     pub smooth: f64,

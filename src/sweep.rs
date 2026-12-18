@@ -12,6 +12,32 @@ use i_overlay::{
 use kurbo::{BezPath, Point, Vec2};
 use std::f64::consts::TAU;
 
+// La goutte élargit l’empreinte le long du trait, même entre deux points éloignés.
+struct Drop {
+    excess: f64,
+    span: f64,
+}
+
+impl Drop {
+    fn new(radius: f64, contact: f64, length: f64, stretch: f64) -> Self {
+        // Réserver une partie centrale intacte même sur un trait très court.
+        let radius = radius.min(length / 8.);
+        Self {
+            excess: (radius - contact).max(0.),
+            span: stretch * radius,
+        }
+    }
+
+    fn at(&self, distance: f64) -> f64 {
+        if distance >= self.span {
+            return 0.;
+        }
+        // Raccord cubique à pente nulle aux deux extrémités.
+        let t = distance / self.span;
+        self.excess * (1. - t).powi(2) * (1. + 2. * t)
+    }
+}
+
 struct Nib {
     pen: Pen,
     effects: Effects,
@@ -75,28 +101,46 @@ impl Nib {
         Ok(grid)
     }
 
-    fn stamp(&self, state: State, fraction: f64) -> Result<Vec<IntPoint>, Error> {
-        let sample = state.sample;
-        let mut tips = [Vec2::ZERO; 2];
-        let radius = match self.pen {
-            Pen::Broad { .. } => 1.0,
+    fn radius(&self, state: State, fraction: f64) -> f64 {
+        match self.pen {
+            Pen::Broad { thickness, .. } => thickness / 2.,
             Pen::Pointed {
                 min_width,
                 max_width,
             } => {
-                if let Some(tines) = self.effects.tines {
-                    // Les deux disques de contact bordent le pont d’encre.
-                    let half = state.spread * ((max_width - min_width) / 2.);
-                    tips = [half * (1. + tines.bias), half * (tines.bias - 1.)];
+                if self.effects.tines.is_some() {
                     min_width / 2.
                 } else {
-                    (min_width + sample.pressure * (max_width - min_width)) / 2.0
+                    (min_width + state.sample.pressure * (max_width - min_width)) / 2.0
                 }
             }
             Pen::Brush { width, taper } => {
                 let envelope = (fraction.min(1.0 - fraction) / taper).clamp(0.0, 1.0);
-                width * sample.pressure * envelope / 2.0
+                width * state.sample.pressure * envelope / 2.0
             }
+        }
+    }
+
+    fn stamp(&self, state: State, fraction: f64, extra: f64) -> Result<Vec<IntPoint>, Error> {
+        let sample = state.sample;
+        let mut tips = [Vec2::ZERO; 2];
+        if let (
+            Pen::Pointed {
+                min_width,
+                max_width,
+            },
+            Some(tines),
+        ) = (self.pen, self.effects.tines)
+        {
+            // Les deux disques de contact bordent le pont d’encre.
+            let half = state.spread * ((max_width - min_width) / 2.);
+            tips = [half * (1. + tines.bias), half * (tines.bias - 1.)];
+        }
+        let broad = matches!(self.pen, Pen::Broad { .. });
+        let radius = if broad {
+            1. // Les coins du bec sont déjà à l’échelle.
+        } else {
+            self.radius(state, fraction)
         };
         let (sin, cos) = state.rotation.to_radians().sin_cos();
         let count = if self.effects.tines.is_some() { 2 } else { 1 };
@@ -111,7 +155,16 @@ impl Nib {
                         offset.x * sin + offset.y * cos,
                     )
                 };
-                footprint.push(self.grid(sample.at + (v * radius + tip) * state.scale)?);
+                let at = sample.at + (v * radius + tip) * state.scale;
+                if broad && extra > 0. {
+                    // Dilater les quatre coins du bec avant l’enveloppe convexe.
+                    for i in 0..24 {
+                        footprint
+                            .push(self.grid(at + Vec2::from_angle(TAU * i as f64 / 24.) * extra)?);
+                    }
+                } else {
+                    footprint.push(self.grid(at + v * extra)?);
+                }
             }
         }
         Ok(footprint)
@@ -119,17 +172,6 @@ impl Nib {
 
     fn stroke(&self, samples: &[Sample], union: &mut Overlay<i32>) -> Result<(), Error> {
         let states = self.effects.states(self.pen, samples);
-        for (center, radius) in [
-            (samples[0].at, self.effects.start_drop),
-            (samples[samples.len() - 1].at, self.effects.end_drop),
-        ] {
-            if radius > 0. {
-                let circle = (0..48)
-                    .map(|i| self.grid(center + Vec2::from_angle(TAU * i as f64 / 48.) * radius))
-                    .collect::<Result<Vec<_>, _>>()?;
-                deposit(union, circle);
-            }
-        }
         let length: f64 = samples.windows(2).map(|w| w[0].at.distance(w[1].at)).sum();
         if !length.is_finite() {
             return Err(Error::OutOfRange);
@@ -140,12 +182,21 @@ impl Nib {
                 .iter()
                 .max_by(|a, b| a.sample.pressure.total_cmp(&b.sample.pressure))
                 .unwrap();
-            deposit(union, self.stamp(*dot, 0.5)?);
+            deposit(union, self.stamp(*dot, 0.5, 0.)?);
             return Ok(());
         }
-        let mut previous = self.stamp(states[0], 0.0)?;
-        let mut advance = |sample, fraction| -> Result<(), Error> {
-            let current = self.stamp(sample, fraction)?;
+        let contact = |s: State| self.radius(s, 0.) * s.scale;
+        let start = Drop::new(self.effects.start_drop, contact(states[0]), length, 5.);
+        let stop = Drop::new(
+            self.effects.end_drop,
+            contact(*states.last().unwrap()),
+            length,
+            2.5,
+        );
+        let mut previous = self.stamp(states[0], 0.0, start.excess)?;
+        let mut advance = |sample, at: f64| -> Result<(), Error> {
+            let extra = start.at(at) + stop.at(length - at);
+            let current = self.stamp(sample, at / length, extra)?;
             // La somme de Minkowski segment + bec est l’enveloppe des deux empreintes.
             // Avec des rayons différents, le rayon varie linéairement sur ce segment.
             let mut pair = std::mem::replace(&mut previous, current);
@@ -154,6 +205,7 @@ impl Nib {
             Ok(())
         };
         let mut distance = 0.0;
+        let mut cuts = Vec::new();
         for pair in states.windows(2) {
             let (a, b) = (pair[0], pair[1]);
             let segment = a.sample.at.distance(b.sample.at);
@@ -162,7 +214,20 @@ impl Nib {
             let turns = (a.turn(b).abs() / 5.).ceil() as usize;
             for step in 1..turns {
                 let t = step as f64 / turns as f64;
-                advance(a.lerp(b, t), (distance + t * segment) / length)?;
+                cuts.push(t);
+            }
+            let mut subdivide = |at: f64| {
+                if distance < at && at < end {
+                    cuts.push((at - distance) / segment);
+                }
+            };
+            for (drop, reverse) in [(&start, false), (&stop, true)] {
+                if drop.excess > 0. {
+                    for i in 1..=12 {
+                        let at = drop.span * (i as f64 / 12.);
+                        subdivide(if reverse { length - at } else { at });
+                    }
+                }
             }
             if let Pen::Brush { taper, .. } = self.pen {
                 // Inclure les épaules même avec deux points. Quand la pression
@@ -173,17 +238,17 @@ impl Nib {
                     8
                 };
                 let ramp = (1..=steps).map(|i| taper * i as f64 / steps as f64);
-                let mut last = distance;
                 for fraction in ramp.clone().chain(ramp.rev().map(|t| 1.0 - t)) {
-                    let at = fraction * length;
-                    if last < at && at < end {
-                        last = at;
-                        let t = (at - distance) / segment;
-                        advance(a.lerp(b, t), fraction)?;
-                    }
+                    subdivide(fraction * length);
                 }
             }
-            advance(b, end / length)?;
+            // Les trois effets partagent le même ordre de parcours.
+            cuts.sort_unstable_by(f64::total_cmp);
+            cuts.dedup();
+            for t in cuts.drain(..) {
+                advance(a.lerp(b, t), distance + t * segment)?;
+            }
+            advance(b, end)?;
             distance = end;
         }
         Ok(())

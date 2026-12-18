@@ -70,7 +70,7 @@ Les deux planches montrent des silhouettes. Leurs traits d’écriture, sens, le
 
 ## Phases 1b et 3, 18 décembre 2026
 
-Les cinq nouvelles références de plume sont issues d’un tracé synthétique défini dans [les tests de rendu](../tests/rendus.rs). Le [B azur](../examples/B-azur.svg) utilise le modèle `delamotte-12` déjà documenté. Le cadre, les feuilles, les filets et les motifs de dorure sont des dessins originaux du module sous [licence MIT](../LICENSE). Les couleurs sont des choix d’illustration. Aucune nouvelle planche historique ni police n’a été importée.
+Les six références de plume sont issues d’un tracé synthétique défini dans [les tests de rendu](../tests/rendus.rs). Le [B azur](../examples/B-azur.svg) utilise le modèle `delamotte-12` déjà documenté. Le cadre, les feuilles, les filets et les motifs de dorure sont des dessins originaux du module sous [licence MIT](../LICENSE). Les couleurs sont des choix d’illustration. Aucune nouvelle planche historique ni police n’a été importée.
 
 ## Phase 4. Port partiel d’Initialis
 
