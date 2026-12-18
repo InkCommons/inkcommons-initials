@@ -18,8 +18,14 @@ run() {
     if command -v "$tool" >/dev/null; then
         "$tool" "$@"
     elif command -v nix >/dev/null; then
-        nix --extra-experimental-features 'nix-command flakes' \
-            shell "nixpkgs#$package" -c "$tool" "$@"
+        local nix=(nix --extra-experimental-features 'nix-command flakes' shell)
+        if [ "$package" = tex ]; then
+            # TeX Live medium ne contient pas le paquet lettrine.
+            "${nix[@]}" --impure --expr '(builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}.texlive.withPackages (ps: [ ps.scheme-medium ps.lettrine ])' \
+                -c "$tool" "$@"
+        else
+            "${nix[@]}" "nixpkgs#$package" -c "$tool" "$@"
+        fi
     else
         echo "$tool introuvable, et Nix absent pour le fournir" >&2
         return 1
@@ -28,7 +34,7 @@ run() {
 
 latex() {
     (cd integrations/latex &&
-        run pdflatex texliveMedium -interaction=nonstopmode -halt-on-error \
+        run pdflatex tex -interaction=nonstopmode -halt-on-error \
             -output-directory=../../$out/latex lettrines.tex >/dev/null)
     local pdf=$out/latex/lettrines.pdf
     run pdftotext poppler-utils "$pdf" - | grep -q 'rnements du O'
