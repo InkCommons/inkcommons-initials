@@ -12,6 +12,9 @@ cargo clippy --locked --lib --target "$target" -- -D warnings
 cargo test --locked
 
 # Régénérer les exports en dehors des sources et contrôler la démonstration.
+cargo run --locked --example effets_1b
+cmp target/effets-1b/effets-1b.svg demo/effets-1b.svg
+cmp target/effets-1b/effets-1b.png demo/effets-1b.png
 cargo run --locked --example lombardes
 cmp target/lombardes/encre.js demo/encre.js
 cmp target/lombardes/lombardes.png demo/lombardes.png

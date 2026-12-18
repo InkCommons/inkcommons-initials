@@ -89,3 +89,9 @@ Les extrémités du geste, les chemins en ruban, les feuilles, les fleurs, le se
 **Volute avec perturbations simulées**, InkCommons Initials, 18 décembre 2026, [licence MIT](../LICENSE). [InkML de référence](../examples/volute.inkml). Dessin original de neuf traits, construit à partir de courbes et de points posés. Des perturbations numériques ont été ajoutées aux positions intermédiaires. Le temps et la pression sont synthétiques. Aucune capture d’une personne n’est incluse.
 
 Le [fichier mixte](../examples/O-volute.inkml) reprend les deux traces du O de la variante principale des [lombardes](../data/alphabets/lombardes/ductus.json), source `delamotte-12`. Les neuf traces suivantes reprennent la volute tournée d’un quart de tour vers la gauche, réduite au facteur 0,144, placée dans la contreforme et décalée de deux secondes. Les deux fichiers constituent des entrées distinctes des tests. La régularisation ne les réécrit jamais.
+
+## Planche de contrôle des effets de phase 1b
+
+**Effets de plume sur le B lombard**, InkCommons Initials, 18 décembre 2026. [Générateur Rust](../examples/effets_1b.rs), [SVG](../demo/effets-1b.svg) et [PNG](../demo/effets-1b.png) sous [licence MIT](../LICENSE). Le [geste du B](../examples/B-azur.inkml) provient de la variante principale des lombardes, issue de [la planche 12 de Delamotte](#delamotte-12) du domaine public.
+
+Le générateur reprend les canaux X, Y, T et F. Il ajoute en mémoire une élévation de 55° et un azimut sinusoïdal de période 1 200 ms, d’amplitude 26° et de moyenne 30°. Ces deux valeurs angulaires sont simulées. Les légendes sont dessinées pour la planche avec des chemins originaux. Aucune police ni autre ressource externe n’est nécessaire.

@@ -2,6 +2,21 @@
 
 **18 décembre 2026.** Les [effets](../../src/physics.rs) sont facultatifs. `Gesture::draw(pen)` conserve le comportement de la phase 1. `draw_with(pen, Effects::default())` donne le même résultat. Les calculs s’appliquent séparément à chaque trait et laissent les données source intactes.
 
+## Planche de contrôle
+
+[![Même B lombard à la même échelle, effets désactivés en haut et activés en bas. Angle variable, deux becs, débit et gouttes, lissage.](../../demo/effets-1b.png)](../../demo/effets-1b.svg)
+
+Lire chaque colonne de haut en bas. Les huit rendus reprennent les sept traits du [B lombard](../../examples/B-azur.inkml), avec les mêmes positions, temps, pressions et levés. Les deux lignes gardent la même plume dans chaque colonne. Seul le réglage annoncé change.
+
+| Colonne | Réglage de la ligne du bas | Détail à observer |
+|---|---|---|
+| Angle variable | Bec de 10 × 1,8 unités. L’azimut simulé varie de 4° à 56° autour de l’angle fixe de 30°. | La largeur varie le long de la hampe. |
+| Deux becs | Plume pointue de 1,4 à 18 unités. Ouverture hors descente de 18 %, asymétrie de 0,4 et fermeture sur 42 ms. | Les montées s’affinent et les pleins se décalent. |
+| Débit et gouttes | Même plume pointue. Vitesse de référence de 140 unités par seconde, réduction maximale de 72 %, rayons de 3 et 4,2 unités. | Les panses s’allègent et les extrémités des traits portent des gouttes. |
+| Lissage | Bec de 10 × 1,8 unités à 30°, tolérance de 3 unités. | La loupe agrandit 20 fois la même jonction pour montrer le passage de l’angle vif à l’arrondi. |
+
+Le [générateur Rust](../../examples/effets_1b.rs) écrit le [SVG source](../../demo/effets-1b.svg) puis produit le [PNG](../../demo/effets-1b.png) avec resvg. Lancer `cargo run --locked --example effets_1b` pour les régénérer dans `target/effets-1b/`. Le script de contrôle compare les deux fichiers aux références de `demo/`.
+
 ## Paramètres et limites
 
 - **Orientation.** Pour une plume large, `variable_angle` lit les [canaux InkML](https://www.w3.org/TR/InkML/#channel) OA et OE (azimut et élévation), ou OTx et OTy (inclinaisons exportées par Core). Unités en degrés par défaut, radians si indiqués. Avec y vers le bas et un bec supposé perpendiculaire au manche projeté, l’angle du bec vaut OA modulo 180° ou `atan2(tan(OTx), tan(OTy))`. OA seul est accepté. Une élévation de 90° ou deux inclinaisons nulles ne donnent pas de direction exploitable. Le moteur consulte ensuite `Effects.writer`, avec un angle de bec de `90° - Writer::grip_angle()`, puis l’angle fixe. Cursive sépare le scripteur des points. Fournir le même [Writer](https://github.com/InkCommons/inkcommons-cursive/blob/9bc97a189994a275aac14e375d14781eeaebfa84/src/writer.rs) que lors de la composition. Le balayage interpole la rotation par pas de 5° au plus sur le plus court arc. Le roulis et les transformations de canaux complexes ne sont pas interprétés.
