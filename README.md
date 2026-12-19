@@ -148,6 +148,8 @@ Sur cette plume, `initial("ductus-v1/lombardes/A/principale", xml, "azur")` prod
 
 La méthode `ornamented("ductus-v1/lombardes/A/principale", xml, "azur", 42)` active les quatre familles de motifs pour la graine choisie.
 
+`ornamented_with(master, xml, palette, seed, vines, filigree, poisson, braid)` choisit les familles une à une. Avec les quatre à `true`, le SVG est identique à celui de `ornamented`. Pour préparer un alphabet entier, `ductus_inkml_all(json)` échantillonne le maître une seule fois et renvoie un tableau JSON d’objets `{letter, variant, inkml}`, dans l’ordre du maître. Chaque `inkml` est identique à celui de `ductus_inkml`.
+
 Les tests comparent les pixels produits par resvg aux PNG versionnés. La commande explicite `cargo test --locked --test rendus -- --ignored` remplace ces références. Examiner les différences avant de valider un changement.
 
 ## Documentation

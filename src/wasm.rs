@@ -100,6 +100,31 @@ impl Nib {
             crate::initial::Initial::new(master, xml, self.0, self.1).map_err(|e| e.to_string())?;
         Ok(initial.svg_with(palette.parse()?, crate::ornament::Ornaments::all(seed)))
     }
+
+    /// Comme `ornamented`, avec un interrupteur par famille de motifs.
+    #[allow(clippy::too_many_arguments)]
+    pub fn ornamented_with(
+        &self,
+        master: &str,
+        xml: &str,
+        palette: &str,
+        seed: u32,
+        vines: bool,
+        filigree: bool,
+        poisson: bool,
+        braid: bool,
+    ) -> Result<String, String> {
+        let initial =
+            crate::initial::Initial::new(master, xml, self.0, self.1).map_err(|e| e.to_string())?;
+        let ornaments = crate::ornament::Ornaments {
+            seed,
+            vines,
+            filigree,
+            poisson,
+            braid,
+        };
+        Ok(initial.svg_with(palette.parse()?, ornaments))
+    }
 }
 
 #[wasm_bindgen]
@@ -125,4 +150,21 @@ pub fn ductus_inkml(json: &str, letter: char, variant: &str) -> Result<String, S
         .find(|r| r.letter == letter && r.variant == variant)
         .map(|r| r.inkml)
         .ok_or_else(|| "Variante inconnue".into())
+}
+
+/// Échantillonne le maître une seule fois. Renvoie un tableau JSON d’objets
+/// `{"letter", "variant", "inkml"}` dans l’ordre du maître.
+#[wasm_bindgen]
+pub fn ductus_inkml_all(json: &str) -> Result<String, String> {
+    let replays: Vec<_> = crate::ductus::sample(json)?
+        .into_iter()
+        .map(|r| {
+            serde_json::json!({
+                "letter": r.letter.to_string(),
+                "variant": r.variant,
+                "inkml": r.inkml,
+            })
+        })
+        .collect();
+    serde_json::to_string(&replays).map_err(|e| e.to_string())
 }
